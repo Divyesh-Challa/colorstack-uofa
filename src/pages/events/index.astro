@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import TrackRow from '../../components/TrackRow.astro';
+import Icon from '../../components/Icon.astro';
+import { getData, DISCORD } from '../../lib/data';
+import { u } from '../../lib/url';
+
+const { events } = await getData();
+const upcoming = events.filter(e => !e.past);
+const past = events.filter(e => e.past).reverse();
+const types = [...new Set(events.map(e => e.type))].sort();
+---
+<Base title="Events" description="Upcoming and past ColorStack UofA events: LeetNites, workshops, competitions and socials.">
+  <section class="wrap head">
+    <h1>Events</h1>
+    <p class="lede">Coding sessions, workshops, competitions and socials. Free, and open to every experience level.</p>
+    <div class="actions">
+      <a class="btn" href={u('events.ics')}><Icon name="calendar" /> Subscribe to the calendar</a>
+      <a class="btn" href={DISCORD} target="_blank" rel="noopener">Get reminders in Discord <Icon name="out" /></a>
+    </div>
+    {types.length > 1 && (
+      <div class="chips filters" role="group" aria-label="Filter by type">
+        <button class="chip" aria-pressed="true" data-type="">All</button>
+        {types.map(t => <button class="chip" aria-pressed="false" data-type={t}>{t}</button>)}
+      </div>
+    )}
+  </section>
+
+  <section class="section" aria-labelledby="up-h">
+    <div class="side-head"><h2 id="up-h">Upcoming</h2><span class="meta"><span class="dot"></span>Side A</span></div>
+    {upcoming.length
+      ? <ol class="tracklist">{upcoming.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
+      : <p class="empty">Nothing on the calendar right now. New events are announced in our <a href={DISCORD} target="_blank" rel="noopener">Discord</a> and on <a href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">Instagram</a> first.</p>}
+  </section>
+
+  {past.length > 0 && (
+    <section class="section" aria-labelledby="past-h">
+      <div class="side-head"><h2 id="past-h">Past events</h2><span class="meta"><span class="dot" style="--c:var(--mute)"></span>Side B</span></div>
+      <ol class="tracklist past-list">{past.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
+    </section>
+  )}
+</Base>
+
+<style>
+  .head { padding-top:clamp(48px,7vw,96px); }
+  .head .lede { margin-top:18px; }
+  .filters { margin-top:36px; }
+  .past-list :global(.track) { opacity:.75; }
+  .past-list :global(.track:hover) { opacity:1; }
+</style>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  chips.forEach(c => c.addEventListener('click', () => {
+    chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    document.querySelectorAll<HTMLElement>('.track[data-type]').forEach(t => (t.hidden = !!c.dataset.type && t.dataset.type !== c.dataset.type));
+  }));
+</script>

@@ -1,0 +1,48 @@
+---
+import type { Event } from '../lib/data';
+import { u, fmtDate } from '../lib/url';
+import Icon from './Icon.astro';
+interface Props { event: Event; n: number }
+const { event: e, n } = Astro.props;
+---
+<li class="track" data-type={e.type} data-start={e.start.toISOString()} data-end={e.end.toISOString()}>
+  <a href={u(`events/${e.slug}/`)}>
+    <span class="no num">{String(n).padStart(2, '0')}</span>
+    <img class="thumb" src={u(e.image)} alt="" loading="lazy" width="96" height="96" style={`view-transition-name:cover-${e.slug}`} />
+    <span class="title">
+      <strong>{e.name}</strong>
+      <span class="sub">{e.type}{e.location && ` · ${e.location}`}</span>
+    </span>
+    <span class="when num"><time datetime={e.start.toISOString()}>{fmtDate(e.start, { month: 'short', day: 'numeric' })}</time><span class="sub">{fmtDate(e.start, { hour: 'numeric', minute: '2-digit' })}</span></span>
+    <span class="go"><Icon name="arrow" /></span>
+  </a>
+</li>
+
+<style is:global>
+  .eq { display:inline-flex; gap:2px; align-items:flex-end; height:12px; margin-right:6px; }
+  .eq i { width:3px; background:var(--gold); animation:eq .9s ease-in-out infinite alternate; }
+  .eq i:nth-child(1) { background:var(--teal); height:60%; } .eq i:nth-child(2) { background:var(--green); animation-delay:-.3s; } .eq i:nth-child(3) { animation-delay:-.6s; height:40%; }
+  @keyframes eq { from { height:25%; } to { height:100%; } }
+  @media (prefers-reduced-motion: reduce) { .eq i { animation:none; } }
+</style>
+
+<script>
+  // The site rebuilds hourly, so "now playing" and "in 3 days" are worked out in the browser.
+  const rtf = new Intl.RelativeTimeFormat('en-CA', { numeric: 'auto' });
+  function update() {
+    const now = Date.now();
+    document.querySelectorAll<HTMLElement>('.track[data-start]').forEach(row => {
+      const start = Date.parse(row.dataset.start!), end = Date.parse(row.dataset.end!);
+      const sub = row.querySelector<HTMLElement>('.when .sub')!;
+      sub.dataset.orig ??= sub.textContent!;
+      if (now >= start && now <= end) {
+        row.classList.add('live');
+        sub.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Happening now';
+      } else if (start > now && start - now < 7 * 864e5) {
+        const h = (start - now) / 36e5;
+        sub.textContent = h < 24 ? rtf.format(Math.ceil(h), 'hour') : rtf.format(Math.round(h / 24), 'day');
+      } else { row.classList.remove('live'); sub.textContent = sub.dataset.orig; }
+    });
+  }
+  update(); setInterval(update, 60_000);
+</script>

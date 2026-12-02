@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getData, DISCORD } from '../lib/data';
+import { u, fmtDate } from '../lib/url';
+
+const { opportunities } = await getData();
+const types = [...new Set(opportunities.map(o => o.type))].sort();
+const prep = [
+  { id: 'leetnite', title: 'LeetNite', by: 'ColorStack UofA', href: u('events/'), text: 'Interview-prep nights in beginner, intermediate and advanced groups. Free food.' },
+  { id: 'lending', title: 'LeetCode Resource Lending', by: 'ColorStack UofA', href: 'https://forms.gle/4HZTbE44SBWqmvz99', text: 'Borrow LeetCode Premium and other prep resources that can be hard to afford.' },
+  { id: 'neetcode', title: 'NeetCode Roadmap', by: 'NeetCode', href: 'https://neetcode.io/roadmap', text: 'The NeetCode 150 problems ordered by topic, each with a free video explanation.' },
+  { id: 'tih', title: 'Tech Interview Handbook', by: 'Yangshun Tay', href: 'https://www.techinterviewhandbook.org/', text: 'A free guide to the whole process: resumes, coding rounds, behavioural questions and offers.' },
+  { id: 'leetcode-explore', title: 'LeetCode Explore', by: 'LeetCode', href: 'https://leetcode.com/explore/', text: 'Learning cards that teach each data structure before you jump into problems.' },
+  { id: 'pramp', title: 'Pramp', by: 'Exponent', href: 'https://www.pramp.com/', text: 'Free peer mock interviews. Practise thinking out loud with another student.' },
+];
+const community = [
+  { title: 'Discord', href: DISCORD, text: 'Event updates, opportunities and study partners, posted first.' },
+  { title: 'Instagram', href: 'https://www.instagram.com/colorstackuofa/', text: 'Event posters, recaps and member highlights.' },
+  { title: 'National ColorStack', href: 'https://www.colorstack.org/member-application-requirements', text: 'Apply to the free national community for Slack, events and recruiting access.' },
+];
+---
+<Base title="Resources" description="Interview prep, internships, scholarships and programs, picked for ColorStack UofA members.">
+  <section class="wrap head">
+    <h1>Resources</h1>
+    <p class="lede">What we point members to for interview prep, plus open internships, scholarships and programs. Know of something we're missing? Post it in the Discord.</p>
+    <nav class="chips jump" aria-label="On this page"><a class="chip" href="#prep">Interview prep</a><a class="chip" href="#opps">Opportunities</a><a class="chip" href="#community">Community</a></nav>
+  </section>
+
+  <section class="section" id="prep" aria-labelledby="prep-h">
+    <div class="side-head"><h2 id="prep-h">Interview prep</h2><span class="meta num">{prep.length} picks</span></div>
+    <ul class="list">
+      {prep.map(r => {
+        const ext = r.href.startsWith('http');
+        return (
+          <li class="item rise">
+            <div><a class="name" href={r.href} target={ext ? '_blank' : undefined} rel="noopener">{r.title} <Icon name={ext ? 'out' : 'arrow'} size={16} /></a><span class="by">{r.by}</span></div>
+            <p class="mute">{r.text}</p>
+            <button class="vote" data-id={r.id} aria-pressed="false" hidden><Icon name="thumb" size={16} /> Helpful <span class="n num"></span></button>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <section class="section" id="opps" aria-labelledby="opps-h">
+    <div class="side-head"><h2 id="opps-h">Open opportunities</h2><span class="meta">Deadlines in Edmonton time</span></div>
+    {types.length > 1 && (
+      <div class="chips filters" role="group" aria-label="Filter by type">
+        <button class="chip" aria-pressed="true" data-type="">All</button>
+        {types.map(t => <button class="chip" aria-pressed="false" data-type={t}>{t}</button>)}
+      </div>
+    )}
+    {opportunities.length ? (
+      <ul class="list">
+        {opportunities.map(o => (
+          <li class="item opp rise" data-type={o.type}>
+            <div>{o.link ? <a class="name" href={o.link} target="_blank" rel="noopener">{o.title} <Icon name="out" size={16} /></a> : <span class="name">{o.title}</span>}<span class="by">{o.org} · {o.type}{o.location && ` · ${o.location}`}</span></div>
+            <p class="mute">{o.who}</p>
+            <p class:list={['due', 'num', { soon: o.closingSoon }]}>
+              {o.deadline ? <>{o.closingSoon && <span class="dot" style="--c:var(--gold)"></span>}{o.closingSoon ? 'Closes ' : 'Apply by '}<time datetime={o.deadline.toISOString()}>{fmtDate(o.deadline, { month: 'short', day: 'numeric', year: 'numeric' })}</time></> : 'Rolling'}
+            </p>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="empty">No open listings right now. Check back soon.</p>}
+    <p class="more mute">Looking for more? The community-run <a href="https://github.com/SimplifyJobs/Summer2027-Internships" target="_blank" rel="noopener">Summer 2027 internships list</a> tracks hundreds of tech postings across Canada and the US.</p>
+  </section>
+
+  <section class="section" id="community" aria-labelledby="community-h">
+    <div class="side-head"><h2 id="community-h">Community</h2></div>
+    <ul class="list">
+      {community.map(c => <li class="item rise"><div><a class="name" href={c.href} target="_blank" rel="noopener">{c.title} <Icon name="out" size={16} /></a></div><p class="mute">{c.text}</p><span></span></li>)}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .head { padding-top:clamp(48px,7vw,96px); }
+  .head .lede { margin-top:18px; }
+  .jump { margin-top:32px; }
+  .jump .chip { text-decoration:none; }
+  section[id] { scroll-margin-top:90px; }
+  .filters { margin-top:24px; }
+  .list { list-style:none; padding:0; }
+  .item { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto; gap:12px 32px; align-items:baseline; padding:22px 0; border-bottom:1px solid var(--rule); }
+  .name { display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:1.15rem; text-decoration:none; }
+  a.name:hover { text-decoration:underline; }
+  .name .icon { color:var(--mute); }
+  .by { display:block; color:var(--mute); font-size:14px; margin-top:4px; }
+  .item p { font-size:15.5px; }
+  .vote { display:inline-flex; align-items:center; gap:6px; font:inherit; font-size:14px; font-weight:600; color:var(--mute); background:transparent; border:1px solid var(--rule); border-radius:999px; padding:7px 12px; cursor:pointer; transition:all .2s; white-space:nowrap; }
+  .vote:hover { color:var(--ink); border-color:var(--rule-strong); }
+  .vote[aria-pressed="true"] { color:#0B0B0C; background:var(--green); border-color:var(--green); cursor:default; }
+  .due { font-weight:700; font-size:15px; white-space:nowrap; display:flex; align-items:center; gap:8px; }
+  .due.soon { color:var(--gold); }
+  .more { margin-top:24px; font-size:15px; } .more a { color:var(--ink); }
+  @media (max-width:760px) { .item { grid-template-columns:1fr; } .vote, .due { justify-self:start; } }
+</style>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('button.chip');
+  chips.forEach(c => c.addEventListener('click', () => {
+    chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    document.querySelectorAll<HTMLElement>('.opp').forEach(o => (o.hidden = !!c.dataset.type && o.dataset.type !== c.dataset.type));
+  }));
+
+  // shortcut: votes live on the free Abacus counter API (no login, so one person could vote from several browsers); move to a real backend if votes ever matter.
+  const API = 'https://abacus.jasoncameron.dev', NS = 'colorstack-uofa-resources';
+  document.querySelectorAll<HTMLButtonElement>('.vote').forEach(btn => {
+    const id = btn.dataset.id!, n = btn.querySelector('.n')!, key = 'voted:' + id;
+    let voted = false; try { voted = localStorage.getItem(key) === '1'; } catch {}
+    const show = (v: number | string) => { n.textContent = '· ' + v; btn.hidden = false; btn.setAttribute('aria-pressed', String(voted)); };
+    // the button stays hidden if the counter service is down, so there is never a broken control
+    fetch(`${API}/get/${NS}/${id}`).then(r => r.json()).then(d => show(d.value ?? 0)).catch(() => {});
+    btn.addEventListener('click', () => {
+      if (voted) return;
+      voted = true; try { localStorage.setItem(key, '1'); } catch {}
+      fetch(`${API}/hit/${NS}/${id}`).then(r => r.json()).then(d => show(d.value)).catch(() => show('✓'));
+    });
+  });
+</script>

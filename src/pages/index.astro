@@ -1,0 +1,190 @@
+---
+import Base from '../layouts/Base.astro';
+import Record from '../components/Record.astro';
+import TrackRow from '../components/TrackRow.astro';
+import Icon from '../components/Icon.astro';
+import { getData, DISCORD } from '../lib/data';
+import { u } from '../lib/url';
+
+const { events } = await getData();
+const upcoming = events.filter(e => !e.past);
+const recent = events.filter(e => e.past).reverse();
+// the cover already lists the next 3, so the lower list shows different events (one cover-<slug> per page keeps the view transition working)
+const more = upcoming.length > 3 ? upcoming.slice(3, 7) : recent.slice(0, 4);
+const year = new Date().getMonth() >= 7 ? new Date().getFullYear() : new Date().getFullYear() - 1; // academic year starts in September
+const season = `${year}–${String(year + 1).slice(2)}`;
+const PARTNER = 'mailto:colorstackuofachapter@gmail.com?subject=' + encodeURIComponent('Partnering with ColorStack UofA');
+
+const programs = [
+  { title: 'LeetNite', img: 'img/leetnite.jpg', c: 'var(--teal)', href: u('events/'), cta: 'Find the next LeetNite',
+    text: 'Interview-prep nights where you work through real problems in beginner, intermediate and advanced groups. Free food.' },
+  { title: 'Resource Lending', img: 'img/levelup.jpg', c: 'var(--green)', href: 'https://forms.gle/4HZTbE44SBWqmvz99', cta: 'Request access',
+    text: 'Borrow LeetCode Premium and other prep resources that can be hard to afford.' },
+  { title: 'Build and Pitch', img: 'img/buildnight.jpg', c: 'var(--gold)', href: u('events/'), cta: 'See past builds',
+    text: 'Team up on a real problem with mentor support, then pitch your solution to judges.' },
+];
+const photos = [['members', 'Members working through problems at a chapter session'], ['stackedup', 'Stacked Up summit highlights'], ['welcome', 'Welcome Back poster'], ['reel10', 'Event announcement'], ['food', 'Free food at a ColorStack event'], ['job', 'A member celebrating a new job'], ['signs', 'ColorStack signs around campus']];
+---
+<Base>
+  <section class="cover wrap">
+    <div class="art"><Record cover="img/members.jpg" alt="ColorStack UofA members at a chapter session" /></div>
+    <div class="copy">
+      <h1>ColorStack <span>UofA</span></h1>
+      <p class="season num">Season {season} <span aria-hidden="true">/</span> University of Alberta</p>
+      <p class="lede">The University of Alberta chapter of ColorStack. Community, interview prep and career access for Black, Latinx and underrepresented students in computing. Allies welcome.</p>
+      {upcoming.length > 0 ? (
+        <ol class="tracklist mini" aria-label="Upcoming events">{upcoming.slice(0, 3).map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
+      ) : (
+        <p class="next-empty">Next release coming soon. New events are announced in the Discord first.</p>
+      )}
+      <div class="actions">
+        <a class="btn solid" href={DISCORD} target="_blank" rel="noopener">Join the Discord <Icon name="arrow" /></a>
+        <a class="btn" href={u('get-involved/#partner')}>Partner with us</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section notes" aria-labelledby="notes-h">
+    <div class="side-head"><h2 id="notes-h">Liner notes</h2><span class="meta">About the chapter</span></div>
+    <div class="notes-body">
+      <p class="statement">We're a student-run community that helps Black, Latinx and other underrepresented students in computing <em>build skills, land internships and find their people in tech</em>, from first-years writing their first loop to seniors prepping for offers.</p>
+      <dl class="facts">
+        <div><dt>Chapter of</dt><dd><a href="https://www.colorstack.org" target="_blank" rel="noopener">ColorStack <Icon name="out" size={14} /></a></dd></div>
+        <div><dt>National network</dt><dd class="num">13,000+ members, 1,000+ schools</dd></div>
+        <div><dt>Home room</dt><dd>CAB 273, North Campus</dd></div>
+        <div><dt>Open to</dt><dd>Every faculty and experience level</dd></div>
+        <div><dt>Cost</dt><dd>Free, always</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="programs-h">
+    <div class="side-head"><h2 id="programs-h">Programs</h2><span class="meta"><span class="dot" style="--c:var(--teal)"></span>Side A</span></div>
+    <ol class="programs">
+      {programs.map((p, i) => (
+        <li class="program rise" style={`--c:${p.c}`}>
+          <span class="pno num">A{i + 1}</span>
+          <div class="pbody">
+            <h3 class="display">{p.title}</h3>
+            <p class="mute">{p.text}</p>
+            <a class="plink" href={p.href} target={p.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{p.cta} <Icon name={p.href.startsWith('http') ? 'out' : 'arrow'} size={16} /></a>
+          </div>
+          <img src={u(p.img)} alt="" loading="lazy" width="480" height="360" />
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {more.length > 0 && (
+    <section class="section" aria-labelledby="events-h">
+      <div class="side-head"><h2 id="events-h">{upcoming.length > 3 ? 'More upcoming' : 'Recent events'}</h2><a class="meta link" href={u('events/')}>Full tracklist <Icon name="arrow" size={16} /></a></div>
+      <ol class="tracklist">{more.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
+    </section>
+  )}
+
+  <section class="strip" aria-label="Photos from chapter events">
+    <div class="reel">{photos.map(([f, alt]) => <figure><img src={u(`img/${f}.jpg`)} alt={alt} loading="lazy" width="600" height="750" /></figure>)}</div>
+    <a class="btn small strip-link" href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">More on Instagram <Icon name="out" size={16} /></a>
+  </section>
+
+  <section class="section partner" aria-labelledby="partner-h">
+    <div class="partner-grid">
+      <div>
+        <h2 id="partner-h">Put your company in the credits</h2>
+        <p class="lede">Meet students who show up every week to practise. We work with partners on events that are useful to members, not just logo placement.</p>
+        <div class="actions"><a class="btn solid" href={PARTNER}>Email the exec team <Icon name="mail" /></a></div>
+      </div>
+      <ul class="ways">
+        <li><strong>Host a LeetNite</strong><span>Bring engineers to coach a session of interview practice.</span></li>
+        <li><strong>Run a workshop</strong><span>Resume reviews, mock interviews, or a tech talk from your team.</span></li>
+        <li><strong>Fund a program</strong><span>Food for a night, or seats in Resource Lending.</span></li>
+        <li><strong>Share roles</strong><span>Internships and new-grad postings go straight to members.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section close">
+    <p class="display">Find your people in tech.</p>
+    <div class="actions"><a class="btn solid" href={DISCORD} target="_blank" rel="noopener">Join the Discord <Icon name="arrow" /></a><a class="btn" href={u('get-involved/')}>Ways to get involved</a></div>
+  </section>
+</Base>
+
+<style>
+  .cover { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(32px,5vw,80px); align-items:center; padding-top:clamp(32px,6vw,72px); min-height:calc(100svh - 70px); padding-bottom:32px; }
+  .cover h1 { font-size:clamp(2.2rem,5.1vw,4.6rem); }
+  h1 span { display:block; color:var(--gold); }
+  .copy > * { animation:enter .9s var(--ease) both; }
+  .copy > :nth-child(2) { animation-delay:.08s } .copy > :nth-child(3) { animation-delay:.16s } .copy > :nth-child(4) { animation-delay:.24s } .copy > :nth-child(5) { animation-delay:.32s }
+  @keyframes enter { from { opacity:0; transform:translateY(16px); filter:blur(6px); } }
+  .season { margin-top:22px; font-weight:600; color:var(--ink); letter-spacing:.01em; }
+  .season span { color:var(--mute); margin-inline:6px; }
+  .lede { margin-top:14px; }
+  .mini { margin-top:28px; border-top:1px solid var(--rule-strong); }
+  .mini :global(.go) { display:none; }
+  @media (min-width:641px) {
+    .mini :global(.track a) { grid-template-columns:2.5ch 48px minmax(0,1fr) auto; padding-block:12px; }
+    .mini :global(.thumb) { width:48px; height:48px; }
+  }
+  .next-empty { margin-top:28px; padding:18px 0; border-block:1px solid var(--rule-strong); color:var(--mute); }
+  @media (max-width:900px) {
+    .cover { grid-template-columns:1fr; min-height:0; }
+    .art { max-width:420px; width:88%; }
+    /* on phones the join button comes before the tracklist so it sits in the first screen */
+    .copy { display:flex; flex-direction:column; }
+    .mini, .next-empty { order:1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .copy > * { animation:none; } }
+
+  .notes-body { display:grid; grid-template-columns:1.4fr 1fr; gap:clamp(32px,6vw,96px); padding-top:40px; }
+  .statement { font-size:clamp(1.4rem,2.6vw,2.1rem); line-height:1.22; font-weight:500; letter-spacing:-.015em; max-width:none; }
+  .statement em { font-style:normal; font-weight:700; }
+  .facts div { display:grid; grid-template-columns:9.5em 1fr; gap:16px; padding:12px 0; border-bottom:1px solid var(--rule); }
+  .facts div:first-child { padding-top:0; }
+  dt { color:var(--mute); font-size:15px; }
+  dd { margin:0; font-weight:600; }
+  dd a { text-decoration:none; } dd a:hover { text-decoration:underline; }
+  @media (max-width:820px) { .notes-body { grid-template-columns:1fr; } }
+
+  .programs { list-style:none; padding:0; }
+  .program { display:grid; grid-template-columns:4ch minmax(0,1fr) minmax(0,300px); gap:clamp(20px,3vw,48px); align-items:center; padding:clamp(24px,3vw,36px) 0; border-bottom:1px solid var(--rule); }
+  .pno { align-self:start; font-weight:700; color:var(--c); padding-top:.35em; }
+  .program h3 { font-size:clamp(1.8rem,4.2vw,3.4rem); text-transform:uppercase; line-height:.95; }
+  .program p { margin-top:12px; font-size:1.05rem; }
+  .plink { display:inline-flex; align-items:center; gap:8px; margin-top:16px; font-weight:700; text-decoration:none; border-bottom:1px solid var(--c); padding-bottom:3px; }
+  .plink .icon { transition:transform .3s var(--ease); } .plink:hover .icon { transform:translate(3px,0); }
+  .program img { width:100%; height:auto; display:block; transition:transform .6s var(--ease); }
+  .program:hover img { transform:scale(1.02); }
+  @media (max-width:720px) {
+    .program { grid-template-columns:1fr; }
+    .pno { padding:0; }
+    .program img { order:-1; max-width:min(100%,360px); }
+  }
+
+  .side-head .link { text-decoration:none; color:var(--ink); }
+  .side-head .link:hover { text-decoration:underline; }
+
+  /* photo reel slides sideways as the page scrolls; a plain scroll row where scroll timelines are unsupported */
+  .strip { margin-top:clamp(72px,10vw,128px); overflow:hidden; position:relative; }
+  .reel { display:flex; gap:12px; padding-inline:var(--pad); width:max-content; }
+  .reel figure { margin:0; position:relative; }
+  .reel img { height:clamp(220px,30vw,400px); width:auto; aspect-ratio:4/5; object-fit:cover; display:block; }
+  .strip-link { margin:20px var(--pad) 0; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reel { animation:pan linear both; animation-timeline:view(); animation-range:cover; }
+      @keyframes pan { from { transform:translateX(0); } to { transform:translateX(calc(-100% + 100vw)); } }
+    }
+  }
+  @supports not (animation-timeline: view()) { .strip { overflow-x:auto; } }
+
+  .partner-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,6vw,96px); padding:clamp(32px,5vw,64px); background:var(--sleeve); border:1px solid var(--rule); }
+  .partner .lede { margin-top:16px; }
+  .ways { list-style:none; padding:0; }
+  .ways li { display:grid; gap:4px; padding:16px 0; border-bottom:1px solid var(--rule); }
+  .ways li:first-child { padding-top:0; }
+  .ways span { color:var(--mute); font-size:15px; }
+  @media (max-width:820px) { .partner-grid { grid-template-columns:1fr; } }
+
+  .close { text-align:left; }
+  .close .display { font-size:clamp(2.2rem,4.6vw,4.2rem); max-width:12ch; }
+</style>
