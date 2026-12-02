@@ -56,7 +56,7 @@ const ogImage = new URL(u(image), Astro.site).href;
   :root {
     --ground:#0B0B0C; --sleeve:#151515; --raise:#1C1C1C; --rule:rgba(237,235,228,.14); --rule-strong:rgba(237,235,228,.32);
     --ink:#EDEBE4; --mute:#A3A098; --teal:#54978B; --green:#18A04E; --gold:#E0C21A;
-    --pad:clamp(16px,4.5vw,64px); --max:1320px; --row:8px;
+    --pad:clamp(16px,4.5vw,64px); --max:1320px;
     --ease:cubic-bezier(.16,1,.3,1);
     --wide:"wdth" 125; --display-weight:800;
   }
@@ -79,7 +79,7 @@ const ogImage = new URL(u(image), Astro.site).href;
 
   /* type */
   .display, h1 { font-variation-settings:var(--wide); font-weight:var(--display-weight); letter-spacing:-.035em; line-height:.92; text-transform:uppercase; text-wrap:balance; }
-  h1 { font-size:clamp(2.4rem,5.6vw,4.4rem); }
+  h1 { font-size:clamp(2.2rem,5vw,4.4rem); }
   h2 { font-variation-settings:var(--wide); font-weight:800; font-size:clamp(1.7rem,3.4vw,2.75rem); line-height:1; letter-spacing:-.03em; text-transform:uppercase; text-wrap:balance; }
   h3 { font-weight:700; font-size:1.2rem; line-height:1.25; letter-spacing:-.01em; }
   p { max-width:68ch; text-wrap:pretty; }

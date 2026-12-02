@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T23:52:53+00:00",
+  "title": "Design System: ColorStack UofA",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Sleeve Black",
+        "canonical": "oklch(15% 0.002 286)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(25% 0.001 286)",
+          "oklch(35% 0.001 286)",
+          "oklch(45% 0.002 286)",
+          "oklch(55% 0.002 286)",
+          "oklch(65% 0.002 286)",
+          "oklch(80% 0.002 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "sleeve": {
+        "role": "neutral",
+        "displayName": "Sleeve Card",
+        "canonical": "oklch(19.6% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(45% 0.000 0)",
+          "oklch(55% 0.000 0)",
+          "oklch(65% 0.000 0)",
+          "oklch(80% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "raise": {
+        "role": "neutral",
+        "displayName": "Raised Row",
+        "canonical": "oklch(22.6% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(45% 0.000 0)",
+          "oklch(55% 0.000 0)",
+          "oklch(65% 0.000 0)",
+          "oklch(80% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(237,235,228,.14)",
+        "tonalRamp": [
+          "oklch(15% 0.005 94)",
+          "oklch(25% 0.006 94)",
+          "oklch(35% 0.007 94)",
+          "oklch(45% 0.008 94)",
+          "oklch(55% 0.009 94)",
+          "oklch(65% 0.010 94)",
+          "oklch(80% 0.009 94)",
+          "oklch(95% 0.006 94)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "rgba(237,235,228,.32)",
+        "tonalRamp": [
+          "oklch(15% 0.005 94)",
+          "oklch(25% 0.006 94)",
+          "oklch(35% 0.007 94)",
+          "oklch(45% 0.008 94)",
+          "oklch(55% 0.009 94)",
+          "oklch(65% 0.010 94)",
+          "oklch(80% 0.009 94)",
+          "oklch(95% 0.006 94)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Liner Ink",
+        "canonical": "oklch(94% 0.010 94)",
+        "tonalRamp": [
+          "oklch(15% 0.005 94)",
+          "oklch(25% 0.006 94)",
+          "oklch(35% 0.007 94)",
+          "oklch(45% 0.008 94)",
+          "oklch(55% 0.009 94)",
+          "oklch(65% 0.010 94)",
+          "oklch(80% 0.009 94)",
+          "oklch(95% 0.006 94)"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "oklch(70.6% 0.012 90)",
+        "tonalRamp": [
+          "oklch(15% 0.005 90)",
+          "oklch(25% 0.007 90)",
+          "oklch(35% 0.008 90)",
+          "oklch(45% 0.010 90)",
+          "oklch(55% 0.011 90)",
+          "oklch(65% 0.012 90)",
+          "oklch(80% 0.011 90)",
+          "oklch(95% 0.007 90)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(45% 0.000 0)",
+          "oklch(55% 0.000 0)",
+          "oklch(65% 0.000 0)",
+          "oklch(80% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "teal": {
+        "role": "tertiary",
+        "displayName": "Label Teal",
+        "canonical": "oklch(62.8% 0.071 181)",
+        "tonalRamp": [
+          "oklch(15% 0.032 181)",
+          "oklch(25% 0.039 181)",
+          "oklch(35% 0.050 181)",
+          "oklch(45% 0.057 181)",
+          "oklch(55% 0.064 181)",
+          "oklch(65% 0.071 181)",
+          "oklch(80% 0.064 181)",
+          "oklch(95% 0.043 181)"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Label Green",
+        "canonical": "oklch(62% 0.162 150)",
+        "tonalRamp": [
+          "oklch(15% 0.073 150)",
+          "oklch(25% 0.089 150)",
+          "oklch(35% 0.113 150)",
+          "oklch(45% 0.130 150)",
+          "oklch(55% 0.146 150)",
+          "oklch(65% 0.162 150)",
+          "oklch(80% 0.146 150)",
+          "oklch(95% 0.097 150)"
+        ]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Label Gold",
+        "canonical": "oklch(81.5% 0.164 97)",
+        "tonalRamp": [
+          "oklch(15% 0.074 97)",
+          "oklch(25% 0.090 97)",
+          "oklch(35% 0.115 97)",
+          "oklch(45% 0.131 97)",
+          "oklch(55% 0.148 97)",
+          "oklch(65% 0.164 97)",
+          "oklch(80% 0.148 97)",
+          "oklch(95% 0.098 97)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Cover Display",
+        "purpose": "Home cover title only; the largest type on the site at its maximum."
+      },
+      "headline": {
+        "displayName": "Page Headline",
+        "purpose": "H1 on inner pages; event pages run clamp(2.2rem,5vw,4.2rem)."
+      },
+      "section": {
+        "displayName": "Side Head",
+        "purpose": "H2 in every side head."
+      },
+      "statement": {
+        "displayName": "Statement",
+        "purpose": "One pull paragraph per page; emphasis by weight 700."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "H3, track titles (1.15rem), FAQ summaries."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Muted paragraph under a page H1, max 40em."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, max 68ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav, meta, track numbers, sub-lines, chips; tabular numerals for dates and counts."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sleeve",
+        "value": "0 30px 60px -20px rgba(0,0,0,.8), 0 2px 0 rgba(255,255,255,.04) inset",
+        "purpose": "Home cover photo sleeve."
+      },
+      {
+        "name": "disc",
+        "value": "0 24px 50px -18px rgba(0,0,0,.9)",
+        "purpose": "Vinyl disc behind the sleeve."
+      },
+      {
+        "name": "poster",
+        "value": "0 30px 60px -24px rgba(0,0,0,.85)",
+        "purpose": "Event poster on an event page."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Every transition and the view transitions."
+      },
+      {
+        "name": "disc-slide",
+        "value": "1.4s var(--ease) .25s",
+        "purpose": "Record slides 45% out of the sleeve on load."
+      },
+      {
+        "name": "disc-spin",
+        "value": "1.8s linear infinite",
+        "purpose": "Grooves and label turn at 33 1/3 rpm."
+      },
+      {
+        "name": "row-fill",
+        "value": "transform .5s var(--ease)",
+        "purpose": "Track row fills left to right on hover/focus."
+      },
+      {
+        "name": "view-transition-root",
+        "value": ".35s var(--ease)",
+        "purpose": "Cross-document page cross-fade."
+      },
+      {
+        "name": "view-transition-group",
+        "value": ".55s var(--ease)",
+        "purpose": "Cover thumb morphs into the event poster (view-transition-name cover-<slug>)."
+      },
+      {
+        "name": "rise",
+        "value": "scroll-driven view() entry 0%-45%",
+        "purpose": "Rows rise and unclip as they scroll in, where supported."
+      },
+      {
+        "name": "reel-pan",
+        "value": "scroll-driven view() cover",
+        "purpose": "Home photo reel pans sideways as the page scrolls."
+      },
+      {
+        "name": "enter",
+        "value": ".9s var(--ease), 80ms stagger",
+        "purpose": "Cover copy fades up from a 6px blur on load."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "track-compact",
+        "value": "640px"
+      },
+      {
+        "name": "nav-wrap",
+        "value": "720px"
+      },
+      {
+        "name": "two-col-collapse",
+        "value": "820px"
+      },
+      {
+        "name": "cover-collapse",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Solid Button",
+      "kind": "button",
+      "refersTo": "button-solid",
+      "description": "Primary action, one per group: Join the Discord, Register, Email the exec team.",
+      "html": "<a class=\"ds-btn ds-btn-solid\" href=\"#\">Join the Discord <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
+      "css": ":host{--ground:#0B0B0C;--sleeve:#151515;--raise:#1C1C1C;--rule:rgba(237,235,228,.14);--rule-strong:rgba(237,235,228,.32);--ink:#EDEBE4;--mute:#A3A098;--teal:#54978B;--green:#18A04E;--gold:#E0C21A;--ease:cubic-bezier(.16,1,.3,1);} .ds-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;font:700 15px/1 Archivo,system-ui,sans-serif;text-decoration:none;color:var(--ink);background:transparent;border:1px solid var(--rule-strong);border-radius:999px;cursor:pointer;transition:background .25s var(--ease),color .25s,border-color .25s,transform .25s var(--ease);} .ds-btn svg{transition:transform .3s var(--ease);} .ds-btn:hover svg{transform:translateX(3px);} .ds-btn:active{transform:scale(.98);} .ds-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px;} .ds-btn-solid{background:var(--ink);color:#0B0B0C;border-color:var(--ink);} .ds-btn-solid:hover{background:#fff;border-color:#fff;}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action beside a solid button.",
+      "html": "<a class=\"ds-btn ds-btn-outline\" href=\"#\">Partner with us</a>",
+      "css": ":host{--ground:#0B0B0C;--sleeve:#151515;--raise:#1C1C1C;--rule:rgba(237,235,228,.14);--rule-strong:rgba(237,235,228,.32);--ink:#EDEBE4;--mute:#A3A098;--teal:#54978B;--green:#18A04E;--gold:#E0C21A;--ease:cubic-bezier(.16,1,.3,1);} .ds-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;font:700 15px/1 Archivo,system-ui,sans-serif;text-decoration:none;color:var(--ink);background:transparent;border:1px solid var(--rule-strong);border-radius:999px;cursor:pointer;transition:background .25s var(--ease),color .25s,border-color .25s,transform .25s var(--ease);} .ds-btn svg{transition:transform .3s var(--ease);} .ds-btn:hover svg{transform:translateX(3px);} .ds-btn:active{transform:scale(.98);} .ds-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px;} .ds-btn-outline:hover{border-color:var(--ink);}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Event filters and section jumps; pressed is an ink fill.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">LeetNite</button><button class=\"ds-chip\" aria-pressed=\"false\">Social</button></div>",
+      "css": ":host{--ground:#0B0B0C;--sleeve:#151515;--raise:#1C1C1C;--rule:rgba(237,235,228,.14);--rule-strong:rgba(237,235,228,.32);--ink:#EDEBE4;--mute:#A3A098;--teal:#54978B;--green:#18A04E;--gold:#E0C21A;--ease:cubic-bezier(.16,1,.3,1);} .ds-chips{display:flex;gap:8px;flex-wrap:wrap;} .ds-chip{font:600 14px Archivo,system-ui,sans-serif;color:var(--mute);background:transparent;border:1px solid var(--rule);border-radius:999px;padding:8px 14px;cursor:pointer;transition:all .2s;} .ds-chip:hover{color:var(--ink);border-color:var(--rule-strong);} .ds-chip[aria-pressed=\"true\"]{color:#0B0B0C;background:var(--ink);border-color:var(--ink);} .ds-chip:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "Sticky header: brand, three muted links with an ink underline on the current page, small solid Join Discord.",
+      "html": "<header class=\"ds-head\"><a class=\"ds-brand\" href=\"#\">ColorStack <b>UofA</b></a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Events</a><a href=\"#\">Resources</a><a href=\"#\">Get involved</a></nav><a class=\"ds-small\" href=\"#\">Join Discord</a></header>",
+      "css": ":host{--ground:#0B0B0C;--sleeve:#151515;--raise:#1C1C1C;--rule:rgba(237,235,228,.14);--rule-strong:rgba(237,235,228,.32);--ink:#EDEBE4;--mute:#A3A098;--teal:#54978B;--green:#18A04E;--gold:#E0C21A;--ease:cubic-bezier(.16,1,.3,1);} .ds-head{display:flex;align-items:center;gap:28px;padding:14px 24px;background:rgba(11,11,12,.94);border-bottom:1px solid var(--rule);font-family:Archivo,system-ui,sans-serif;color:var(--ink);} .ds-brand{margin-right:auto;font-weight:600;text-decoration:none;color:inherit;} .ds-brand b{font-weight:800;} .ds-nav{display:flex;gap:26px;} .ds-nav a{text-decoration:none;color:var(--mute);font-weight:600;font-size:15px;padding:4px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s;} .ds-nav a:hover{color:var(--ink);} .ds-nav a[aria-current]{color:var(--ink);border-color:var(--ink);} .ds-nav a:focus-visible,.ds-small:focus-visible{outline:2px solid var(--gold);outline-offset:3px;} .ds-small{padding:10px 16px;font-weight:700;font-size:14px;border-radius:999px;background:var(--ink);color:#0B0B0C;text-decoration:none;} .ds-small:hover{background:#fff;}"
+    },
+    {
+      "name": "Tracklist Row",
+      "kind": "custom",
+      "refersTo": "track-row",
+      "description": "The site's one list form: number, square thumb, title, tabular date, arrow; fills left to right on hover.",
+      "html": "<ol class=\"ds-tracks\"><li><a href=\"#\"><span class=\"ds-no\">01</span><span class=\"ds-thumb\"></span><span><strong>LeetNite: Tier 2</strong><span class=\"ds-sub\">LeetNite · CAB 273</span></span><span class=\"ds-when\">Oct 13<span class=\"ds-sub\">6:00 p.m.</span></span><span class=\"ds-go\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></span></a></li><li><a href=\"#\"><span class=\"ds-no\">02</span><span class=\"ds-thumb\"></span><span><strong>Build Night</strong><span class=\"ds-sub\">Workshop · CAB 273</span></span><span class=\"ds-when\">Nov 20<span class=\"ds-sub\">in 3 days</span></span><span class=\"ds-go\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></span></a></li></ol>",
+      "css": ":host{--ground:#0B0B0C;--sleeve:#151515;--raise:#1C1C1C;--rule:rgba(237,235,228,.14);--rule-strong:rgba(237,235,228,.32);--ink:#EDEBE4;--mute:#A3A098;--teal:#54978B;--green:#18A04E;--gold:#E0C21A;--ease:cubic-bezier(.16,1,.3,1);} .ds-tracks{list-style:none;padding:0;margin:0;font-family:Archivo,system-ui,sans-serif;color:var(--ink);border-top:1px solid var(--rule-strong);} .ds-tracks a{display:grid;grid-template-columns:2.5ch 64px minmax(0,1fr) auto 24px;gap:20px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit;position:relative;isolation:isolate;} .ds-tracks a::before{content:\"\";position:absolute;inset:0;z-index:-1;background:var(--raise);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease);} .ds-tracks a:hover::before,.ds-tracks a:focus-visible::before{transform:scaleX(1);} .ds-tracks a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;} .ds-no{color:var(--mute);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums lining-nums;} .ds-thumb{width:64px;height:64px;background:var(--sleeve);display:block;} .ds-tracks strong{display:block;font-weight:700;font-size:1.15rem;line-height:1.25;} .ds-sub{display:block;color:var(--mute);font-size:14px;margin-top:2px;font-weight:400;} .ds-when{text-align:right;font-weight:700;font-variant-numeric:tabular-nums lining-nums;} .ds-go{color:var(--mute);transition:transform .3s var(--ease),color .2s;} .ds-tracks a:hover .ds-go{transform:translateX(4px);color:var(--ink);}"
+    },
+    {
+      "name": "Side Head",
+      "kind": "custom",
+      "refersTo": "side-marker",
+      "description": "Section opener: wide uppercase H2, side marker and meta on the right, Strong Hairline below.",
+      "html": "<div class=\"ds-side\"><h2>Programs</h2><span class=\"ds-meta\"><span class=\"ds-dot\"></span>Side A</span></div>",
+      "css": ":host{--ground:#0B0B0C;--sleeve:#151515;--raise:#1C1C1C;--rule:rgba(237,235,228,.14);--rule-strong:rgba(237,235,228,.32);--ink:#EDEBE4;--mute:#A3A098;--teal:#54978B;--green:#18A04E;--gold:#E0C21A;--ease:cubic-bezier(.16,1,.3,1);} .ds-side{display:flex;justify-content:space-between;align-items:end;gap:16px 32px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--rule-strong);font-family:Archivo,system-ui,sans-serif;color:var(--ink);} .ds-side h2{margin:0;font-variation-settings:\"wdth\" 125;font-weight:800;font-size:clamp(1.7rem,3.4vw,2.75rem);line-height:1;letter-spacing:-.03em;text-transform:uppercase;} .ds-meta{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;font-weight:600;} .ds-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);}"
+    },
+    {
+      "name": "Record",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Home cover art: square photo sleeve with a CSS vinyl disc sliding out, its three-ring label spinning at 33 1/3 rpm.",
+      "html": "<div class=\"ds-release\"><div class=\"ds-disc\"><div class=\"ds-grooves\"></div><div class=\"ds-label\"></div></div><div class=\"ds-sleeve\"></div></div>",
+      "css": ":host{--ground:#0B0B0C;--sleeve:#151515;--raise:#1C1C1C;--rule:rgba(237,235,228,.14);--rule-strong:rgba(237,235,228,.32);--ink:#EDEBE4;--mute:#A3A098;--teal:#54978B;--green:#18A04E;--gold:#E0C21A;--ease:cubic-bezier(.16,1,.3,1);} .ds-release{position:relative;width:100%;max-width:420px;aspect-ratio:1.55/1;} .ds-sleeve{position:absolute;inset:0 auto 0 0;width:64%;aspect-ratio:1;z-index:2;background:linear-gradient(160deg,#2a2a28,#151515);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 2px 0 rgba(255,255,255,.04) inset;} .ds-disc{position:absolute;top:4%;left:37%;width:61%;aspect-ratio:1;border-radius:50%;z-index:1;background:#090909;box-shadow:0 24px 50px -18px rgba(0,0,0,.9);animation:ds-slide 1.4s var(--ease) .25s both;} .ds-grooves{position:absolute;inset:0;border-radius:50%;animation:ds-spin 1.8s linear infinite;background:conic-gradient(from 30deg,transparent 0 14%,rgba(255,255,255,.07) 18%,transparent 24% 62%,rgba(255,255,255,.05) 66%,transparent 72%),repeating-radial-gradient(circle,#111 0 1.5px,#1e1e1e 1.5px 3px);} .ds-label{position:absolute;inset:33%;border-radius:50%;animation:ds-spin 1.8s linear infinite;background:radial-gradient(circle,#0B0B0C 0 6%,var(--gold) 6% 40%,var(--green) 40% 70%,var(--teal) 70% 100%);} @keyframes ds-slide{from{transform:translateX(-45%);}} @keyframes ds-spin{to{transform:rotate(360deg);}} @media (prefers-reduced-motion:reduce){.ds-disc,.ds-grooves,.ds-label{animation:none;}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Liner Notes",
+    "overview": "The chapter is a release. A season is an album, events are its tracklist, programs are its sides. The site is built like the back of a record sleeve: a near-black ground, warm off-white lettering set wide and heavy, and every list ruled with hairlines and tabular numerals. The only colour on the page is the logo's teal, green and gold, and it lives almost entirely on the spinning centre label of the record that slides out of the cover photo.\n\nDensity is calm and editorial. Sections open with a ruled side head (title left, a muted meta line or side marker right) and then run as lists, never as grids of equal cards. Imagery is the chapter's own photos and posters, shown as cover art: square on the home cover, uncropped and full colour for program posters and event pages.\n\nMotion is the record's motion: the disc slides out and turns at 33⅓ rpm, track rows fill left to right on hover like a playing track, cover art morphs between a list row and its event page through a cross-document view transition, and rows rise into place as they scroll in. All of it stops under reduced motion.",
+    "keyCharacteristics": [
+      "Sleeve-black ground (#0B0B0C), warm ink (#EDEBE4), one muted grey; no gradients outside the record itself.",
+      "One family, Archivo variable: width 125 at weight 800 in uppercase for display, normal width for everything else.",
+      "The tracklist is the site's one list form; hairline rules separate rows; dates and counts use tabular numerals.",
+      "Teal, green and gold stay on the record label, side markers and the gold \"UofA\".",
+      "Pill-shaped controls, square images, no card chrome."
+    ],
+    "rules": [
+      {
+        "name": "The Centre Label Rule",
+        "body": "Teal, green and gold are the record label's three rings. Outside the disc they appear only as side markers (10px dots, program numbers and their link underline), the gold \"UofA\" in the cover title, and gold as a signal for focus, selection and time-critical state. They never fill a button, a background or a hover.",
+        "section": "colors"
+      },
+      {
+        "name": "The Monochrome Hover Rule",
+        "body": "Interaction moves along the ink scale: Faded Ink to Liner Ink for text, Liner Ink to Paper White for solid buttons, transparent to Raised Row for track rows. Hover never turns a colour on.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every date, time, count and track number carries `font-variant-numeric: tabular-nums lining-nums` so ruled lists align.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Archivo carries every role. Hierarchy comes from width (125 vs normal), weight (800 / 700 / 600 / 400) and case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Object Shadow Rule",
+        "body": "Only things that exist as physical objects (sleeve, disc, poster) cast a shadow. UI never does.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** set display type in Archivo at \"wdth\" 125, weight 800, uppercase, -0.035em, line-height 0.92.",
+      "**Do** build every list as ruled rows with tabular numerals; use the tracklist row for anything that is an event.",
+      "**Do** open sections with a side head: H2, a muted meta line or side marker, a Strong Hairline (rgba(237,235,228,.32)).",
+      "**Do** keep teal, green and gold on the record label, side markers and the gold \"UofA\"; use gold for focus, selection and live or closing-soon state.",
+      "**Do** show the chapter's own photos and posters: square cover art on the home sleeve, program and event posters uncropped and in full colour.",
+      "**Do** keep one `view-transition-name` per event per page.",
+      "**Do** stop every animation under `prefers-reduced-motion: reduce`."
+    ],
+    "donts": [
+      "**Don't** fill buttons, backgrounds or hovers with teal, green or gold; hover moves along the ink scale (solid button to #FFFFFF).",
+      "**Don't** set any type larger than the home cover title.",
+      "**Don't** put a label above a heading; meta goes to the right of the side head or into a fact list.",
+      "**Don't** lay content out as a row of equal cards or over a gradient hero.",
+      "**Don't** add shadows to UI; only the sleeve, disc and poster cast them.",
+      "**Don't** use generated imagery, stock photos, invented sponsors, numbers or quotes.",
+      "**Don't** add a second typeface."
+    ]
+  }
+}
