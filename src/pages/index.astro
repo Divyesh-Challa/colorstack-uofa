@@ -5,6 +5,7 @@ import TrackRow from '../components/TrackRow.astro';
 import Icon from '../components/Icon.astro';
 import { getData, DISCORD } from '../lib/data';
 import { u } from '../lib/url';
+import { photos } from '../lib/photos';
 
 const { events } = await getData();
 const upcoming = events.filter(e => !e.past);
@@ -23,13 +24,12 @@ const programs = [
   { title: 'Build and Pitch', img: 'img/buildnight.jpg', c: 'var(--gold)', href: u('events/'), cta: 'See past builds',
     text: 'Team up on a real problem with mentor support, then pitch your solution to judges.' },
 ];
-const photos = [['members', 'Members working through problems at a chapter session'], ['stackedup', 'Stacked Up summit highlights'], ['welcome', 'Welcome Back poster'], ['reel10', 'Event announcement'], ['food', 'Free food at a ColorStack event'], ['job', 'A member celebrating a new job'], ['signs', 'ColorStack signs around campus']];
 ---
 <Base>
   <section class="cover wrap">
     <div class="art"><Record cover="img/members.jpg" alt="ColorStack UofA members at a chapter session" /></div>
     <div class="copy">
-      <h1>ColorStack <span>UofA</span></h1>
+      <h1><span class="l1">ColorStack</span> <span class="l2">UofA</span></h1>
       <p class="season num">Season {season} <span aria-hidden="true">/</span> University of Alberta</p>
       <p class="lede">The University of Alberta chapter of ColorStack. Community, interview prep and career access for Black, Latinx and underrepresented students in computing. Allies welcome.</p>
       {upcoming.length > 0 ? (
@@ -84,7 +84,7 @@ const photos = [['members', 'Members working through problems at a chapter sessi
 
   <section class="strip" aria-label="Photos from chapter events">
     <div class="reel">{photos.map(([f, alt]) => <figure><img src={u(`img/${f}.jpg`)} alt={alt} loading="lazy" width="600" height="750" /></figure>)}</div>
-    <a class="btn small strip-link" href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">More on Instagram <Icon name="out" size={16} /></a>
+    <div class="strip-link"><a class="btn small solid" href={u('stack/')}>Open the Stack <Icon name="arrow" size={16} /></a><a class="btn small" href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">More on Instagram <Icon name="out" size={16} /></a></div>
   </section>
 
   <section class="section partner" aria-labelledby="partner-h">
@@ -112,10 +112,14 @@ const photos = [['members', 'Members working through problems at a chapter sessi
 <style>
   .cover { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(32px,5vw,80px); align-items:center; padding-top:clamp(32px,6vw,72px); min-height:calc(100svh - 70px); padding-bottom:32px; }
   .cover h1 { font-size:clamp(2.2rem,5.1vw,4.6rem); }
-  h1 span { display:block; color:var(--gold); }
-  .copy > * { animation:enter .9s var(--ease) both; }
-  .copy > :nth-child(2) { animation-delay:.08s } .copy > :nth-child(3) { animation-delay:.16s } .copy > :nth-child(4) { animation-delay:.24s } .copy > :nth-child(5) { animation-delay:.32s }
-  @keyframes enter { from { opacity:0; transform:translateY(16px); filter:blur(6px); } }
+  h1 span { display:block; }
+  h1 .l2 { color:var(--gold); }
+  /* the title is pressed on line by line, left to right, while the record lands */
+  h1 span { animation:press .9s var(--ease) both; } h1 .l2 { animation-delay:.3s; }
+  @keyframes press { from { clip-path:inset(-10% 100% -10% 0); transform:translateX(-.15em); } to { clip-path:inset(-10% -2% -10% 0); transform:none; } }
+  .copy > :not(h1) { animation:enter .8s var(--ease) both; }
+  .copy > :nth-child(2) { animation-delay:.45s } .copy > :nth-child(3) { animation-delay:.55s } .copy > :nth-child(4) { animation-delay:.65s } .copy > :nth-child(5) { animation-delay:.75s }
+  @keyframes enter { from { opacity:0; transform:translateY(14px); filter:blur(6px); } }
   .season { margin-top:22px; font-weight:600; color:var(--ink); letter-spacing:.01em; }
   .season span { color:var(--mute); margin-inline:6px; }
   .lede { margin-top:14px; }
@@ -133,7 +137,7 @@ const photos = [['members', 'Members working through problems at a chapter sessi
     .copy { display:flex; flex-direction:column; }
     .mini, .next-empty { order:1; }
   }
-  @media (prefers-reduced-motion: reduce) { .copy > * { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .copy > :not(h1), h1 span { animation:none; } .program:hover img, .reel figure:hover img { transform:none; } }
 
   .notes-body { display:grid; grid-template-columns:1.4fr 1fr; gap:clamp(32px,6vw,96px); padding-top:40px; }
   .statement { font-size:clamp(1.4rem,2.6vw,2.1rem); line-height:1.22; font-weight:500; letter-spacing:-.015em; max-width:none; }
@@ -152,8 +156,13 @@ const photos = [['members', 'Members working through problems at a chapter sessi
   .program p { margin-top:12px; font-size:1.05rem; }
   .plink { display:inline-flex; align-items:center; gap:8px; margin-top:16px; font-weight:700; text-decoration:none; border-bottom:1px solid var(--c); padding-bottom:3px; }
   .plink .icon { transition:transform .3s var(--ease); } .plink:hover .icon { transform:translate(3px,0); }
-  .program img { width:100%; height:auto; display:block; transition:transform .6s var(--ease); }
-  .program:hover img { transform:scale(1.02); }
+  .program img { width:100%; height:auto; display:block; box-shadow:0 30px 60px -24px rgba(0,0,0,.85); transition:transform .6s var(--ease); }
+  .program:hover img { transform:scale(1.03) rotate(-1deg); }
+  /* posters slide up out of their frame and drift a little slower than the page */
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+    .program img { animation:pull linear both; animation-timeline:view(); animation-range:entry 0% exit 100%; }
+    @keyframes pull { 0% { clip-path:inset(100% 0 0 0); translate:0 60px; } 30% { clip-path:inset(0); translate:0 20px; } 100% { clip-path:inset(0); translate:0 -30px; } }
+  } }
   @media (max-width:720px) {
     .program { grid-template-columns:1fr; }
     .pno { padding:0; }
@@ -166,9 +175,11 @@ const photos = [['members', 'Members working through problems at a chapter sessi
   /* photo reel slides sideways as the page scrolls; a plain scroll row where scroll timelines are unsupported */
   .strip { margin-top:clamp(72px,10vw,128px); overflow:hidden; position:relative; }
   .reel { display:flex; gap:12px; padding-inline:var(--pad); width:max-content; }
-  .reel figure { margin:0; position:relative; }
-  .reel img { height:clamp(220px,30vw,400px); width:auto; aspect-ratio:4/5; object-fit:cover; display:block; }
-  .strip-link { margin:20px var(--pad) 0; }
+  .reel figure { margin:0; position:relative; overflow:hidden; }
+  .reel img { height:clamp(220px,30vw,400px); width:auto; aspect-ratio:4/5; object-fit:cover; display:block; transition:transform .7s var(--ease), filter .7s; }
+  .reel:hover img { filter:brightness(.6) saturate(.7); }
+  .reel figure:hover img { transform:scale(1.06); filter:none; }
+  .strip-link { margin:20px var(--pad) 0; display:flex; flex-wrap:wrap; gap:10px; }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .reel { animation:pan linear both; animation-timeline:view(); animation-range:cover; }

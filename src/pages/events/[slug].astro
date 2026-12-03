@@ -55,6 +55,12 @@ const gcal = 'https://calendar.google.com/calendar/render?' + new URLSearchParam
   .ended { margin-top:20px; padding:14px 0; border-block:1px solid var(--rule); color:var(--mute); }
   .ended a { color:var(--ink); }
   .facts { margin-top:28px; border-top:1px solid var(--rule-strong); }
+  /* the credits are ruled in one line at a time; a list arriving as a list */
+  .facts div { animation:line .6s var(--ease) both; }
+  .facts div:nth-child(2) { animation-delay:.08s } .facts div:nth-child(3) { animation-delay:.16s } .facts div:nth-child(4) { animation-delay:.24s }
+  @keyframes line { from { opacity:0; clip-path:inset(0 100% 0 0); } to { opacity:1; clip-path:inset(0); } }
+  h1 { animation:line .8s var(--ease) both; }
+  @media (prefers-reduced-motion: reduce) { .facts div, h1 { animation:none; } }
   .facts div { display:grid; grid-template-columns:7.5em 1fr; gap:16px; padding:14px 0; border-bottom:1px solid var(--rule); }
   dt { display:flex; align-items:center; gap:8px; color:var(--mute); font-size:15px; }
   dd { margin:0; font-weight:600; }

@@ -35,7 +35,7 @@ const types = [...new Set(events.map(e => e.type))].sort();
 
   {past.length > 0 && (
     <section class="section" aria-labelledby="past-h">
-      <div class="side-head"><h2 id="past-h">Past events</h2><span class="meta"><span class="dot" style="--c:var(--mute)"></span>Side B</span></div>
+      <div class="side-head"><h2 id="past-h">Past events</h2><a class="meta more" href={u('stack/')}>Browse by season in the Stack <Icon name="arrow" size={16} /></a></div>
       <ol class="tracklist past-list">{past.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
     </section>
   )}
@@ -45,6 +45,7 @@ const types = [...new Set(events.map(e => e.type))].sort();
   .head { padding-top:clamp(48px,7vw,96px); }
   .head .lede { margin-top:18px; }
   .filters { margin-top:36px; }
+  .more { color:var(--ink); text-decoration:none; } .more:hover { text-decoration:underline; }
   .past-list :global(.track) { opacity:.75; }
   .past-list :global(.track:hover) { opacity:1; }
 </style>

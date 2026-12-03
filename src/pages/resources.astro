@@ -14,6 +14,12 @@ const prep = [
   { id: 'leetcode-explore', title: 'LeetCode Explore', by: 'LeetCode', href: 'https://leetcode.com/explore/', text: 'Learning cards that teach each data structure before you jump into problems.' },
   { id: 'pramp', title: 'Pramp', by: 'Exponent', href: 'https://www.pramp.com/', text: 'Free peer mock interviews. Practise thinking out loud with another student.' },
 ];
+// interview prep as a stack you build from the bottom up; the last layer lands on top
+const layers = [
+  { name: 'Foundations', note: 'Learn the patterns', c: 'var(--teal)', ids: ['leetcode-explore', 'tih'] },
+  { name: 'Practice', note: 'Put in the reps', c: 'var(--green)', ids: ['neetcode', 'leetnite', 'lending'] },
+  { name: 'Interview day', note: 'Solve it out loud', c: 'var(--gold)', ids: ['pramp'] },
+].map(l => ({ ...l, picks: l.ids.map(id => prep.find(r => r.id === id)!) }));
 const community = [
   { title: 'Discord', href: DISCORD, text: 'Event updates, opportunities and study partners, posted first.' },
   { title: 'Instagram', href: 'https://www.instagram.com/colorstackuofa/', text: 'Event posters, recaps and member highlights.' },
@@ -28,19 +34,28 @@ const community = [
   </section>
 
   <section class="section" id="prep" aria-labelledby="prep-h">
-    <div class="side-head"><h2 id="prep-h">Interview prep</h2><span class="meta num">{prep.length} picks</span></div>
-    <ul class="list">
-      {prep.map(r => {
-        const ext = r.href.startsWith('http');
-        return (
-          <li class="item rise">
-            <div><a class="name" href={r.href} target={ext ? '_blank' : undefined} rel="noopener">{r.title} <Icon name={ext ? 'out' : 'arrow'} size={16} /></a><span class="by">{r.by}</span></div>
-            <p class="mute">{r.text}</p>
-            <button class="vote" data-id={r.id} aria-pressed="false" hidden><Icon name="thumb" size={16} /> Helpful <span class="n num"></span></button>
-          </li>
-        );
-      })}
-    </ul>
+    <div class="side-head"><h2 id="prep-h">Build your stack</h2><span class="meta num">{layers.length} layers · {prep.length} picks</span></div>
+    <ol class="pile">
+      {layers.map((l, i) => (
+        <li class="layer" style={`--i:${i}`}>
+          <div class="sheet tier">
+            <div class="tier-head"><h3>{l.name}</h3><span class="meta num"><span class="dot" style={`--c:${l.c}`}></span>{String(i + 1).padStart(2, '0')} · {l.note}</span></div>
+            <ul class="list">
+              {l.picks.map(r => {
+                const ext = r.href.startsWith('http');
+                return (
+                  <li class="item">
+                    <div><a class="name" href={r.href} target={ext ? '_blank' : undefined} rel="noopener">{r.title} <Icon name={ext ? 'out' : 'arrow'} size={16} /></a><span class="by">{r.by}</span></div>
+                    <p class="mute">{r.text}</p>
+                    <button class="vote" data-id={r.id} aria-pressed="false" hidden><Icon name="thumb" size={16} /> Helpful <span class="n num"></span></button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
   </section>
 
   <section class="section" id="opps" aria-labelledby="opps-h">
@@ -83,6 +98,11 @@ const community = [
   section[id] { scroll-margin-top:90px; }
   .filters { margin-top:24px; }
   .list { list-style:none; padding:0; }
+  .tier { padding:clamp(18px,2.4vw,28px) clamp(18px,2.4vw,32px) 4px; }
+  .tier-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px 24px; padding-bottom:14px; border-bottom:1px solid var(--rule-strong); }
+  .tier-head h3 { font-variation-settings:var(--wide); font-weight:800; text-transform:uppercase; letter-spacing:-.02em; line-height:1; font-size:clamp(1.3rem,2.4vw,2rem); }
+  .tier-head .meta { display:flex; align-items:center; gap:10px; color:var(--mute); font-size:14px; font-weight:600; }
+  .tier .item:last-child { border-bottom:0; }
   .item { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto; gap:12px 32px; align-items:baseline; padding:22px 0; border-bottom:1px solid var(--rule); }
   .name { display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:1.15rem; text-decoration:none; }
   a.name:hover { text-decoration:underline; }
@@ -91,6 +111,9 @@ const community = [
   .item p { font-size:15.5px; }
   .vote { display:inline-flex; align-items:center; gap:6px; font:inherit; font-size:14px; font-weight:600; color:var(--mute); background:transparent; border:1px solid var(--rule); border-radius:999px; padding:7px 12px; cursor:pointer; transition:all .2s; white-space:nowrap; }
   .vote:hover { color:var(--ink); border-color:var(--rule-strong); }
+  .vote.pop .icon { animation:pop .45s var(--ease); }
+  @keyframes pop { 40% { transform:scale(1.45) rotate(-14deg); } }
+  @media (prefers-reduced-motion: reduce) { .vote.pop .icon { animation:none; } }
   .vote[aria-pressed="true"] { color:#0B0B0C; background:var(--ink); border-color:var(--ink); cursor:default; }
   .due { font-weight:700; font-size:15px; white-space:nowrap; display:flex; align-items:center; gap:8px; }
   .due.soon { color:var(--gold); }
@@ -116,6 +139,7 @@ const community = [
     btn.addEventListener('click', () => {
       if (voted) return;
       voted = true; try { localStorage.setItem(key, '1'); } catch {}
+      btn.classList.add('pop');
       fetch(`${API}/hit/${NS}/${id}`).then(r => r.json()).then(d => show(d.value)).catch(() => show('✓'));
     });
   });

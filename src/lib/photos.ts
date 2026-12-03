@@ -1,0 +1,2 @@
+// Chapter photos in public/img, shared by the home reel and The Stack.
+export const photos = [['members', 'Members working through problems at a chapter session'], ['stackedup', 'Stacked Up summit highlights'], ['welcome', 'Welcome Back poster'], ['reel10', 'Event announcement'], ['food', 'Free food at a ColorStack event'], ['job', 'A member celebrating a new job'], ['signs', 'ColorStack signs around campus']];

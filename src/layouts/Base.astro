@@ -5,7 +5,7 @@ interface Props { title?: string; description?: string; image?: string }
 const { title, description = 'Community, career prep and events for Black, Latinx and underrepresented students in computing at the University of Alberta.', image = 'og-image.png' } = Astro.props;
 const full = title ? `${title} · ColorStack UofA` : 'ColorStack UofA';
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
-const nav = [['events/', 'Events'], ['resources/', 'Resources'], ['get-involved/', 'Get involved']];
+const nav = [['events/', 'Events'], ['stack/', 'The Stack'], ['resources/', 'Resources'], ['get-involved/', 'Get involved']];
 const ogImage = new URL(u(image), Astro.site).href;
 ---
 <!doctype html>
@@ -45,7 +45,7 @@ const ogImage = new URL(u(image), Astro.site).href;
     </div>
     <dl class="credits">
       <div><dt>Community</dt><dd><a href={DISCORD} target="_blank" rel="noopener">Discord</a></dd><dd><a href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">Instagram</a></dd><dd><a href="https://linktr.ee/colorstackuofa" target="_blank" rel="noopener">Linktree</a></dd></div>
-      <div><dt>Site</dt><dd><a href={u('events/')}>Events</a></dd><dd><a href={u('resources/')}>Resources</a></dd><dd><a href={u('get-involved/')}>Get involved</a></dd></div>
+      <div><dt>Site</dt><dd><a href={u('events/')}>Events</a></dd><dd><a href={u('stack/')}>The Stack</a></dd><dd><a href={u('resources/')}>Resources</a></dd><dd><a href={u('get-involved/')}>Get involved</a></dd></div>
       <div><dt>Contact</dt><dd><a href="mailto:colorstackuofachapter@gmail.com">Email the exec team</a></dd><dd><a href={u('get-involved/#partner')}>Partner with us</a></dd><dd><a href={u('events.ics')}>Calendar feed</a></dd></div>
     </dl>
   </footer>
@@ -61,12 +61,20 @@ const ogImage = new URL(u(image), Astro.site).href;
     --wide:"wdth" 125; --display-weight:800;
   }
   @view-transition { navigation:auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.35s; animation-timing-function:var(--ease); }
+  /* page change: the header holds still, the old page sinks away and the new one lifts in */
+  .site-head { view-transition-name:site-head; }
+  ::view-transition-old(root) { animation:vt-out .22s ease-in both; }
+  ::view-transition-new(root) { animation:vt-in .45s var(--ease) both; }
   ::view-transition-group(*) { animation-duration:.55s; animation-timing-function:var(--ease); }
+  @keyframes vt-out { to { opacity:0; transform:translateY(-12px); filter:blur(4px); } }
+  @keyframes vt-in { from { opacity:0; transform:translateY(18px); } }
 
   * { box-sizing:border-box; margin:0; }
   html { scroll-behavior:smooth; scrollbar-color:#3a3a38 var(--ground); -webkit-text-size-adjust:100%; }
   body { background:var(--ground); color:var(--ink); font-family:"Archivo",system-ui,sans-serif; font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased; overflow-x:clip; caret-color:var(--gold); }
+  /* faint print grain over everything, like matte sleeve stock */
+  body::after { content:""; position:fixed; inset:0; z-index:40; pointer-events:none; opacity:.06; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   ::selection { background:var(--gold); color:#0B0B0C; }
   a { color:inherit; text-underline-offset:.22em; text-decoration-thickness:1px; }
   img { max-width:100%; }
@@ -88,6 +96,11 @@ const ogImage = new URL(u(image), Astro.site).href;
 
   /* header + footer */
   .site-head { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:28px; padding:14px var(--pad); background:rgba(11,11,12,.94); border-bottom:1px solid var(--rule); }
+  /* how far through the page you are: a line that fills under the header as you scroll */
+  .site-head::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:var(--ink); transform:scaleX(0); transform-origin:left; }
+  @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) {
+    .site-head::after { animation:progress linear both; animation-timeline:scroll(root); }
+    @keyframes progress { to { transform:scaleX(1); } } } }
   .brand { display:flex; align-items:center; gap:10px; text-decoration:none; margin-right:auto; font-weight:600; letter-spacing:-.01em; }
   .brand b { font-weight:800; }
   .site-head nav { display:flex; gap:26px; }
@@ -110,8 +123,19 @@ const ogImage = new URL(u(image), Astro.site).href;
 
   /* layout */
   .wrap { max-width:var(--max); margin:0 auto; padding-inline:var(--pad); }
+  /* the stack: each .sheet sticks under the header and the next one lands on top of it, so the pile builds as you scroll */
+  .pile { list-style:none; padding:28px 0 0; --stick:88px; }
+  .pile > .layer { position:sticky; top:calc(var(--stick) + var(--i,0) * 12px); margin-bottom:clamp(40px,8vh,96px); }
+  .sheet { display:block; background:var(--sleeve); border:1px solid var(--rule); color:var(--ink); transition:background .3s;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.8), 0 2px 0 rgba(255,255,255,.04) inset; }
+  a.sheet { text-decoration:none; } a.sheet:hover { background:var(--raise); }
+  @media (max-width:640px) { .pile { --stick:112px; } }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+    .sheet { animation:land linear both; animation-timeline:view(); animation-range:entry 0% entry 80%; }
+    @keyframes land { from { transform:translateY(60px) rotate(1.5deg) scale(.96); opacity:.3; } }
+  } }
   .section { max-width:var(--max); margin:0 auto; padding:clamp(72px,10vw,128px) var(--pad) 0; }
-  .side-head { display:flex; justify-content:space-between; align-items:end; gap:16px 32px; flex-wrap:wrap; padding-bottom:20px; border-bottom:1px solid var(--rule-strong); }
+  .side-head { display:flex; justify-content:space-between; align-items:end; gap:16px 32px; flex-wrap:wrap; padding-bottom:20px; border-bottom:1px solid var(--rule-strong); position:relative; }
   .side-head .meta { display:flex; align-items:center; gap:10px; color:var(--mute); font-size:14px; font-weight:600; }
   .dot { width:10px; height:10px; border-radius:50%; background:var(--c,var(--green)); flex:none; }
 
@@ -134,7 +158,10 @@ const ogImage = new URL(u(image), Astro.site).href;
   .track a::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--raise); transform:scaleX(0); transform-origin:left; transition:transform .5s var(--ease); }
   .track a:hover::before, .track a:focus-visible::before { transform:scaleX(1); }
   .track .no { color:var(--mute); font-weight:600; font-size:14px; }
-  .track .thumb { width:64px; height:64px; object-fit:cover; object-position:top; display:block; background:var(--sleeve); }
+  .track .thumb { width:64px; height:64px; object-fit:cover; object-position:top; display:block; background:var(--sleeve); transition:transform .5s var(--ease), filter .5s; }
+  /* the thumb zooms inside a fixed frame so the row never shifts */
+  .track .thumb-frame { display:block; overflow:hidden; }
+  .track a:hover .thumb { transform:scale(1.12) rotate(-2deg); }
   .track strong { display:block; font-weight:700; font-size:1.15rem; line-height:1.25; }
   .track .sub { display:block; color:var(--mute); font-size:14px; margin-top:2px; }
   .track .when { text-align:right; font-weight:700; }
@@ -160,9 +187,16 @@ const ogImage = new URL(u(image), Astro.site).href;
   /* rows ease in as they scroll into view; content stays visible where scroll timelines are unsupported */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .rise { animation:rise linear both; animation-timeline:view(); animation-range:entry 0% entry 45%; }
-      @keyframes rise { from { opacity:0; transform:translateY(28px); clip-path:inset(0 0 30% 0); } to { opacity:1; transform:none; clip-path:inset(0); } }
+      /* rows wipe on left to right, the direction a track plays */
+      .rise, .tracklist .track { animation:wipe linear both; animation-timeline:view(); animation-range:entry 5% entry 70%; }
+      @keyframes wipe { from { opacity:.2; clip-path:inset(0 100% 0 0); } to { opacity:1; clip-path:inset(0); } }
+      /* each section's heading is set and its rule drawn as it arrives */
+      .side-head { border-bottom-color:transparent; }
+      .side-head::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:var(--rule-strong); transform-origin:left; animation:rule linear both; animation-timeline:view(); animation-range:entry 20% cover 35%; }
+      .side-head h2 { animation:set linear both; animation-timeline:view(); animation-range:entry 10% cover 30%; }
+      @keyframes rule { from { transform:scaleX(0); } }
+      @keyframes set { from { clip-path:inset(0 0 100% 0); transform:translateY(.4em); } to { clip-path:inset(-10% 0 -10% 0); transform:none; } }
     }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } *, *::before, *::after { transition-duration:.01ms !important; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .track a:hover .thumb { transform:none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; } }
 </style>

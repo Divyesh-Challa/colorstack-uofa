@@ -8,7 +8,7 @@ const { event: e, n } = Astro.props;
 <li class="track" data-type={e.type} data-start={e.start.toISOString()} data-end={e.end.toISOString()}>
   <a href={u(`events/${e.slug}/`)}>
     <span class="no num">{String(n).padStart(2, '0')}</span>
-    <img class="thumb" src={u(e.image)} alt="" loading="lazy" width="96" height="96" style={`view-transition-name:cover-${e.slug}`} />
+    <span class="thumb-frame" style={`view-transition-name:cover-${e.slug}`}><img class="thumb" src={u(e.image)} alt="" loading="lazy" width="96" height="96" /></span>
     <span class="title">
       <strong>{e.name}</strong>
       <span class="sub">{e.type}{e.location && ` · ${e.location}`}</span>
