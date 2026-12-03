@@ -131,13 +131,18 @@ const ogImage = new URL(u(image), Astro.site).href;
     @keyframes progress { to { transform:scaleX(1); } } } }
   .brand { display:flex; align-items:center; gap:12px; text-decoration:none; margin-right:auto; line-height:1.15; }
   .brand img { width:40px; height:40px; padding:8px; background:var(--raise); border:1px solid var(--rule); border-radius:12px; }
-  .brand b { display:block; font-size:17px; font-weight:800; letter-spacing:-.01em; }
+  .brand b { display:block; white-space:nowrap; font-size:17px; font-weight:800; letter-spacing:-.01em; }
   .brand small { font-family:var(--label); font-size:14px; color:var(--mute); font-weight:500; }
   .site-head nav { display:flex; gap:28px; }
-  .site-head nav a { position:relative; text-decoration:none; font-weight:600; font-size:15.5px; padding:4px 0; color:var(--mute); transition:color .25s; }
+  .site-head nav a { position:relative; white-space:nowrap; text-decoration:none; font-weight:600; font-size:15.5px; padding:4px 0; color:var(--mute); transition:color .25s; }
   .site-head nav a:hover, .site-head nav a[aria-current] { color:var(--ink); }
   .site-head nav a::after { content:""; position:absolute; left:0; right:0; bottom:-4px; height:2px; border-radius:2px; background:var(--light,var(--green)); transform:scaleX(0); transition:transform .5s var(--ease); }
   .site-head nav a:hover::after, .site-head nav a[aria-current]::after { transform:scaleX(1); }
+  @media (max-width:1000px) {
+    .site-head, .site-head nav { gap:16px; }
+    .site-head nav a { font-size:14.5px; }
+    .brand small { display:none; }
+  }
   @media (max-width:760px) {
     .util .city { display:none; }
     .util { font-size:11.5px; letter-spacing:0; }
@@ -145,8 +150,8 @@ const ogImage = new URL(u(image), Astro.site).href;
     .brand { gap:8px; } .brand b { font-size:16px; }
     .btn.join.small { padding:10px 12px; font-size:14px; }
     .site-head nav { order:3; width:100%; gap:0; justify-content:space-between; }
-    .brand small { display:none; }
   }
+  @media (max-width:359px) { .brand img { display:none; } .site-head nav a { font-size:13.5px; } }
   .site-foot { display:grid; grid-template-columns:1fr 1.6fr; gap:40px; margin-top:clamp(72px,10vw,128px); padding:48px var(--pad) calc(56px + env(safe-area-inset-bottom)); border-top:1px solid var(--rule); font-size:15px; color:var(--mute); }
   .foot-title strong { color:var(--ink); }
   .credits { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
@@ -168,6 +173,8 @@ const ogImage = new URL(u(image), Astro.site).href;
   .sheet { display:block; border-radius:4px; transition:background .3s; box-shadow:0 30px 60px -30px rgba(0,0,0,.8); }
   a.sheet { text-decoration:none; } a.sheet:hover { background:color-mix(in oklab, var(--c) 86%, white); }
   @media (max-width:760px) { .pile { --stick:128px; } }
+  /* phones on their side: a sheet is taller than the screen, so pinning it would hide its end */
+  @media (max-height:500px) { .pile > .layer { position:static; } }
   @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
     .sheet { animation:land linear both; animation-timeline:view(); animation-range:entry 0% entry 80%; }
     @keyframes land { from { transform:translateY(60px) scale(.96); } }
