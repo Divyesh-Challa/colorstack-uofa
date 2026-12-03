@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import { getData, DISCORD, type Event } from '../../lib/data';
+import { getData, floorOf, DISCORD, type Event } from '../../lib/data';
 import { u, when, fmtDate } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -15,16 +15,16 @@ const gcal = 'https://calendar.google.com/calendar/render?' + new URLSearchParam
   dates: [e.start, e.end].map(d => d.toISOString().replace(/[-:]|\.\d+/g, '')).join('/'),
 });
 ---
-<Base title={e.name} description={e.summary} image={e.image.startsWith('http') ? undefined : e.image}>
-  <article class="wrap ev">
+<Base title={e.name} light={floorOf(e.type)} description={e.summary} image={e.image.startsWith('http') ? undefined : e.image}>
+  <article class="flood ev" style={`--c:var(--${floorOf(e.type)})`}><div class="wrap">
     <a class="back" href={u('events/')}><Icon name="back" size={16} /> All events</a>
     <div class="grid">
       <figure class="poster"><img src={u(e.image)} alt={`${e.name} poster`} style={`view-transition-name:cover-${e.slug}`} /></figure>
       <div class="info">
-        <h1>{e.name}</h1>
+        <h1 style={`view-transition-name:title-${e.slug};view-transition-class:ev-title`}>{e.name}</h1>
         {e.past && <p class="ended">This event has ended. <a href={u('events/')}>See what's coming up next.</a></p>}
         <dl class="facts">
-          <div><dt><Icon name="calendar" size={16} /> When</dt><dd class="num"><time datetime={e.start.toISOString()}>{when(e.start)}</time> to {fmtDate(e.end, { hour: 'numeric', minute: '2-digit' })}</dd></div>
+          <div><dt><Icon name="calendar" size={16} /> When</dt><dd><time datetime={e.start.toISOString()}>{when(e.start)}</time> to {fmtDate(e.end, { hour: 'numeric', minute: '2-digit' })}</dd></div>
           {e.location && <div><dt><Icon name="pin" size={16} /> Where</dt><dd>{e.location}{/^[A-Z]{2,4}[ -]?\d/.test(e.location) && ', University of Alberta'}</dd></div>}
           <div><dt><Icon name="calendar" size={16} /> Type</dt><dd>{e.type}</dd></div>
           <div><dt><Icon name="ticket" size={16} /> Cost</dt><dd>Free</dd></div>
@@ -41,17 +41,17 @@ const gcal = 'https://calendar.google.com/calendar/render?' + new URLSearchParam
         <p class="q mute">Questions? Ask in our <a href={DISCORD} target="_blank" rel="noopener">Discord</a> or email <a href="mailto:colorstackuofachapter@gmail.com">colorstackuofachapter@gmail.com</a>.</p>
       </div>
     </div>
-  </article>
+  </div></article>
 </Base>
 
 <style>
-  .ev { padding-top:32px; }
+  .ev { padding-block:32px clamp(48px,7vw,96px); }
   .back { display:inline-flex; align-items:center; gap:6px; color:var(--mute); text-decoration:none; font-weight:600; font-size:15px; }
   .back:hover { color:var(--ink); }
   .grid { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(28px,5vw,80px); margin-top:28px; align-items:start; }
   .poster { margin:0; position:sticky; top:96px; }
-  .poster img { width:100%; display:block; box-shadow:0 30px 60px -24px rgba(0,0,0,.85); }
-  h1 { font-size:clamp(2.2rem,5vw,4.2rem); }
+  .poster img { width:100%; display:block; border-radius:20px; box-shadow:0 24px 50px -24px rgba(0,0,0,.7); }
+  h1 { font-size:clamp(2.8rem,6vw,5.6rem); }
   .ended { margin-top:20px; padding:14px 0; border-block:1px solid var(--rule); color:var(--mute); }
   .ended a { color:var(--ink); }
   .facts { margin-top:28px; border-top:1px solid var(--rule-strong); }

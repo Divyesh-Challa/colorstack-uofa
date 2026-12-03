@@ -14,11 +14,11 @@ const prep = [
   { id: 'leetcode-explore', title: 'LeetCode Explore', by: 'LeetCode', href: 'https://leetcode.com/explore/', text: 'Learning cards that teach each data structure before you jump into problems.' },
   { id: 'pramp', title: 'Pramp', by: 'Exponent', href: 'https://www.pramp.com/', text: 'Free peer mock interviews. Practise thinking out loud with another student.' },
 ];
-// interview prep as a stack you build from the bottom up; the last layer lands on top
+// interview prep as a staircase: each step is taller than the last, and the top one ends in the job
 const layers = [
-  { name: 'Foundations', note: 'Learn the patterns', c: 'var(--teal)', ids: ['leetcode-explore', 'tih'] },
-  { name: 'Practice', note: 'Put in the reps', c: 'var(--green)', ids: ['neetcode', 'leetnite', 'lending'] },
-  { name: 'Interview day', note: 'Solve it out loud', c: 'var(--gold)', ids: ['pramp'] },
+  { name: 'Foundations', note: 'Learn the patterns', c: 'teal', ids: ['leetcode-explore', 'tih'] },
+  { name: 'Practice', note: 'Put in the reps', c: 'green', ids: ['neetcode', 'leetnite', 'lending'] },
+  { name: 'Interview day', note: 'Solve it out loud', c: 'gold', ids: ['pramp'] },
 ].map(l => ({ ...l, picks: l.ids.map(id => prep.find(r => r.id === id)!) }));
 const community = [
   { title: 'Discord', href: DISCORD, text: 'Event updates, opportunities and study partners, posted first.' },
@@ -26,36 +26,32 @@ const community = [
   { title: 'National ColorStack', href: 'https://www.colorstack.org/member-application-requirements', text: 'Apply to the free national community for Slack, events and recruiting access.' },
 ];
 ---
-<Base title="Resources" description="Interview prep, internships, scholarships and programs, picked for ColorStack UofA members.">
-  <section class="wrap head">
-    <h1>Resources</h1>
-    <p class="lede">What we point members to for interview prep, plus open internships, scholarships and programs. Know of something we're missing? Post it in the Discord.</p>
-    <nav class="chips jump" aria-label="On this page"><a class="chip" href="#prep">Interview prep</a><a class="chip" href="#opps">Opportunities</a><a class="chip" href="#community">Community</a></nav>
-  </section>
-
-  <section class="section" id="prep" aria-labelledby="prep-h">
-    <div class="side-head"><h2 id="prep-h">Build your stack</h2><span class="meta num">{layers.length} layers · {prep.length} picks</span></div>
-    <ol class="pile">
-      {layers.map((l, i) => (
-        <li class="layer" style={`--i:${i}`}>
-          <div class="sheet tier">
-            <div class="tier-head"><h3>{l.name}</h3><span class="meta num"><span class="dot" style={`--c:${l.c}`}></span>{String(i + 1).padStart(2, '0')} · {l.note}</span></div>
-            <ul class="list">
-              {l.picks.map(r => {
-                const ext = r.href.startsWith('http');
-                return (
-                  <li class="item">
-                    <div><a class="name" href={r.href} target={ext ? '_blank' : undefined} rel="noopener">{r.title} <Icon name={ext ? 'out' : 'arrow'} size={16} /></a><span class="by">{r.by}</span></div>
-                    <p class="mute">{r.text}</p>
-                    <button class="vote" data-id={r.id} aria-pressed="false" hidden><Icon name="thumb" size={16} /> Helpful <span class="n num"></span></button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </li>
-      ))}
-    </ol>
+<Base title="Resources" light="gold" description="Interview prep, internships, scholarships and programs, picked for ColorStack UofA members.">
+  <section class="wrap stairs" id="prep">
+    <div class="open">
+      <h1>Resources</h1>
+      <p class="lede">What we point members to for interview prep, plus open internships, scholarships and programs. Know of something we're missing? Post it in the Discord.</p>
+      <nav class="chips jump" aria-label="On this page"><a class="chip" href="#opps">Opportunities</a><a class="chip" href="#community">Community</a></nav>
+    </div>
+    {layers.map(l => (
+      <section class="flood step" style={`--c:var(--${l.c})`}>
+        <h2>{l.name}</h2>
+        <p class="note">{l.note}</p>
+        <ul class="list">
+          {l.picks.map(r => {
+            const ext = r.href.startsWith('http');
+            return (
+              <li class="pick">
+                <a class="name" href={r.href} target={ext ? '_blank' : undefined} rel="noopener">{r.title} <Icon name={ext ? 'out' : 'arrow'} size={16} /></a><span class="by">{r.by}</span>
+                <p>{r.text}</p>
+                <button class="vote" data-id={r.id} aria-pressed="false" hidden><Icon name="thumb" size={16} /> Helpful <span class="n num"></span></button>
+              </li>
+            );
+          })}
+        </ul>
+        {l.c === 'gold' && <img class="job" src={u('img/job.jpg')} alt="A member celebrating a new job" width="361" height="640" />}
+      </section>
+    ))}
   </section>
 
   <section class="section" id="opps" aria-labelledby="opps-h">
@@ -91,20 +87,32 @@ const community = [
 </Base>
 
 <style>
-  .head { padding-top:clamp(48px,7vw,96px); }
-  .head .lede { margin-top:18px; }
   .jump { margin-top:32px; }
   .jump .chip { text-decoration:none; }
   section[id] { scroll-margin-top:90px; }
   .filters { margin-top:24px; }
   .list { list-style:none; padding:0; }
-  .tier { padding:clamp(18px,2.4vw,28px) clamp(18px,2.4vw,32px) 4px; }
-  .tier-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px 24px; padding-bottom:14px; border-bottom:1px solid var(--rule-strong); }
-  .tier-head h3 { font-variation-settings:var(--wide); font-weight:800; text-transform:uppercase; letter-spacing:-.02em; line-height:1; font-size:clamp(1.3rem,2.4vw,2rem); }
-  .tier-head .meta { display:flex; align-items:center; gap:10px; color:var(--mute); font-size:14px; font-weight:600; }
-  .tier .item:last-child { border-bottom:0; }
+  .stairs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto 1fr; padding-top:clamp(28px,3vw,44px); }
+  .open { grid-column:1 / 3; padding:0 32px 48px 0; }
+  .open h1 { font-size:clamp(3.6rem,11vw,10.5rem); }
+  .open .lede { margin-top:20px; }
+  .step { align-self:end; padding:clamp(20px,2.2vw,32px); }
+  .step:last-child { grid-area:1 / 3 / 3 / 4; align-self:stretch; display:flex; flex-direction:column; }
+  .step h2 { font-size:clamp(2rem,4.2vw,4rem); }
+  .note { margin-top:8px; font-weight:600; }
+  .pick { padding:18px 0; border-top:1px solid var(--rule-strong); }
+  .step .list { margin-top:24px; }
+  .pick p { font-size:15.5px; margin-top:8px; }
+  .pick .vote { margin-top:12px; }
+  .job { display:block; width:100%; height:0; min-height:300px; flex:1; object-fit:cover; object-position:50% 45%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .step { animation:climb .9s var(--ease) backwards; }
+    .step:nth-child(3) { animation-delay:.12s; } .step:nth-child(4) { animation-delay:.24s; }
+    @keyframes climb { from { clip-path:inset(100% 0 0 0); } to { clip-path:inset(0); } }
+  }
   .item { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto; gap:12px 32px; align-items:baseline; padding:22px 0; border-bottom:1px solid var(--rule); }
-  .name { display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:1.15rem; text-decoration:none; }
+  .name { display:inline-flex; align-items:center; gap:8px; font-family:var(--display); text-transform:uppercase; font-weight:800; font-size:1.7rem; line-height:1; text-decoration:none; }
+  .item .name { display:inline; font-size:clamp(1.8rem,3.4vw,3rem); }
   a.name:hover { text-decoration:underline; }
   .name .icon { color:var(--mute); }
   .by { display:block; color:var(--mute); font-size:14px; margin-top:4px; }
@@ -114,11 +122,11 @@ const community = [
   .vote.pop .icon { animation:pop .45s var(--ease); }
   @keyframes pop { 40% { transform:scale(1.45) rotate(-14deg); } }
   @media (prefers-reduced-motion: reduce) { .vote.pop .icon { animation:none; } }
-  .vote[aria-pressed="true"] { color:#0B0B0C; background:var(--ink); border-color:var(--ink); cursor:default; }
+  .vote[aria-pressed="true"] { color:var(--black); background:var(--ink); border-color:var(--ink); cursor:default; }
   .due { font-weight:700; font-size:15px; white-space:nowrap; display:flex; align-items:center; gap:8px; }
-  .due.soon { color:var(--gold); }
+  .due.soon { color:var(--ink); }
   .more { margin-top:24px; font-size:15px; } .more a { color:var(--ink); }
-  @media (max-width:760px) { .item { grid-template-columns:1fr; } .vote, .due { justify-self:start; } }
+  @media (max-width:760px) { .stairs { display:block; } .open { padding-right:0; } .item { grid-template-columns:1fr; } .vote, .due { justify-self:start; } }
 </style>
 
 <script>

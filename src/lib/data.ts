@@ -5,6 +5,10 @@ import { readFile } from 'node:fs/promises';
 export const TZ = 'America/Edmonton';
 export const DISCORD = 'https://discord.gg/kuAVAyB6N7';
 
+/** The home-page floor each event type belongs to, as its colour. Types not listed count as Community. */
+const FLOOR: Record<string, 'teal' | 'gold'> = { 'Coding Session': 'teal', Career: 'teal', Workshop: 'gold', Competition: 'gold' };
+export const floorOf = (type: string) => FLOOR[type] ?? 'green';
+
 export type Event = {
   slug: string; name: string; start: Date; end: Date; type: string; location: string;
   summary: string; details: string; link: string; image: string; past: boolean;

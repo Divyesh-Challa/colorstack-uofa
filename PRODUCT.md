@@ -29,7 +29,7 @@ Execs are non-technical and rotate yearly. They update events and opportunities 
 
 ## Brand Commitments
 - Keep the chapter logo (`public/logo.png`) and its three colours: teal #54978B, green #18A04E, gold #E0C21A.
-- Keep a dark site.
+- Dark site (night ground #07090A, warm ink #ECEAE4); each page is lit in one program colour. References: apple.com product reveals, brandon.wtf, eugenius.com/3d, falsesaint.space. The logo appears twice per page at most: nav tile and, on Home, the exploded-axonometric scroll scene where each bar is a program floor and the bars reassemble at Join.
 - Imagery is the chapter's own photos and posters (`public/img/`).
 - Canadian spelling (practise as verb, colour, centre). Warm, student-to-student voice.
 - Craft bar: big-tech student/early-career program pages (Google, Shopify students).

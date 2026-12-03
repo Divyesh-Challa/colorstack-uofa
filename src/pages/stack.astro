@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { getData, type Event } from '../lib/data';
+import { getData, floorOf, type Event } from '../lib/data';
 import { u, fmtDate } from '../lib/url';
 import { photos } from '../lib/photos';
 
@@ -14,13 +14,23 @@ for (const e of events.filter(e => e.past).reverse()) {
   const key = `${y}–${String(y + 1).slice(2)}`;
   seasons.set(key, [...(seasons.get(key) ?? []), e]);
 }
-const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -1];
+// where each photo lands once the pile has spread: x in vw, y in svh, tilt in degrees
+const spots = [[-37, -21, -5], [-13, -31, 3], [14, -30, -3], [38, -19, 6], [-35, 25, 4], [1, 32, -4], [35, 26, -6]];
 ---
-<Base title="The Stack" description="Every ColorStack UofA event and photo, stacked by season.">
-  <section class="wrap head">
-    <h1>The Stack</h1>
+<Base title="The Stack" light="green" description="Every ColorStack UofA event and photo, stacked by season.">
+  <section class="deck">
+    <div class="table">
+      <h1>The Stack</h1>
+      <ul>{photos.map(([f, alt], i) => <li style={`--i:${i};--x:${spots[i % spots.length][0]}vw;--y:${spots[i % spots.length][1]}svh;--r:${spots[i % spots.length][2]}deg;--p:${(i * 37) % 17 - 8}deg`}><img src={u(`img/${f}.jpg`)} alt={alt} width="480" height="600" /></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="wrap intro">
     <p class="lede">Every event the chapter has run, stacked by season with the newest on top. Scroll to work down the pile.</p>
-    {next && <a class="btn" href={u(`events/${next.slug}/`)}>Next on the stack: {next.name} <Icon name="arrow" /></a>}
+    <div class="actions">
+      {next && <a class="btn" href={u(`events/${next.slug}/`)}>Next on the stack: {next.name} <Icon name="arrow" /></a>}
+      <a class="btn" href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">More photos on Instagram <Icon name="out" /></a>
+    </div>
   </section>
 
   {seasons.size === 0 && <section class="section"><p class="empty">The first events of the season will land here once they've happened.</p></section>}
@@ -31,14 +41,14 @@ const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -1];
       <ol class="pile">
         {list.map((e, i) => (
           <li class="layer" style={`--i:${Math.min(i, 6)}`}>
-            <a class="sheet" href={u(`events/${e.slug}/`)}>
+            <a class="sheet flood" style={`--c:var(--${floorOf(e.type)})`} href={u(`events/${e.slug}/`)}>
               <span class="art" style={`view-transition-name:cover-${e.slug}`}><img src={u(e.image)} alt="" loading="lazy" width="400" height="400" /></span>
               <span class="info">
                 <span class="no num">{String(list.length - i).padStart(2, '0')}</span>
-                <strong>{e.name}</strong>
+                <strong style={`view-transition-name:title-${e.slug};view-transition-class:ev-title`}>{e.name}</strong>
                 <span class="sub">{e.type}{e.location && ` · ${e.location}`}</span>
                 {e.summary && <span class="sum">{e.summary}</span>}
-                <time class="num" datetime={e.start.toISOString()}>{fmtDate(e.start, { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' })}</time>
+                <time datetime={e.start.toISOString()}>{fmtDate(e.start, { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' })}</time>
               </span>
               <span class="go"><Icon name="arrow" /></span>
             </a>
@@ -47,27 +57,31 @@ const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -1];
       </ol>
     </section>
   ))}
-
-  <section class="section" aria-labelledby="prints-h">
-    <div class="side-head"><h2 id="prints-h">Prints</h2><a class="meta ig" href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">More on Instagram <Icon name="out" size={16} /></a></div>
-    <ul class="prints">
-      {photos.map(([f, alt], i) => <li style={`--r:${tilt[i % tilt.length]}deg`}><img src={u(`img/${f}.jpg`)} alt={alt} loading="lazy" width="600" height="750" /></li>)}
-    </ul>
-  </section>
 </Base>
 
 <style>
-  .head { padding-top:clamp(48px,7vw,96px); }
-  .head .lede { margin:18px 0 28px; }
-  .head .btn { white-space:normal; }
+  /* the chapter's photos start as a pile and spread across the table as you scroll; without scroll timelines they are already spread */
+  .table { position:relative; isolation:isolate; height:calc(100svh - 104px); min-height:520px; overflow:clip; display:grid; place-items:center; }
+  .deck h1 { position:relative; z-index:2; font-size:min(22vw,44svh); white-space:nowrap; color:#fff; mix-blend-mode:difference; pointer-events:none; }
+  .deck ul { list-style:none; padding:0; position:absolute; inset:0; z-index:0; }
+  .deck li { position:absolute; z-index:calc(9 - var(--i)); left:50%; top:50%; width:clamp(120px,15vw,250px); translate:calc(-50% + var(--x)) calc(-50% + var(--y)); rotate:var(--r); }
+  .deck img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; box-shadow:0 24px 50px -20px rgba(0,0,0,.9); }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+    .deck { height:220svh; view-timeline-name:--deck; }
+    .table { position:sticky; top:0; height:100svh; }
+    .deck li { animation:spread linear both; animation-timeline:--deck; animation-range:contain 0% contain 80%; }
+    @keyframes spread { from { translate:-50% -50%; rotate:var(--p); scale:1.5; } }
+  } }
+  .intro { padding-top:clamp(40px,6vw,80px); }
+  .intro .btn { white-space:normal; }
 
-  .layer a { display:grid; grid-template-columns:clamp(120px,22vw,260px) minmax(0,1fr) 24px; gap:clamp(18px,3vw,40px); align-items:center; padding:clamp(14px,2vw,22px); }
-  .art { display:block; aspect-ratio:1; overflow:hidden; background:var(--ground); }
+  .layer a { display:grid; grid-template-columns:clamp(120px,27vw,380px) minmax(0,1fr) 24px; gap:clamp(18px,3vw,40px); align-items:center; padding:clamp(14px,2vw,22px); }
+  .art { display:block; aspect-ratio:4/5; max-height:62svh; width:100%; overflow:hidden; }
+  .info strong { font-family:var(--display); text-transform:uppercase; font-weight:800; font-size:clamp(1.7rem,6vw,5.6rem); line-height:.88; text-wrap:balance; }
   .art img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; transition:transform .6s var(--ease); }
   .layer a:hover .art img { transform:scale(1.05); }
   .info { display:flex; flex-direction:column; gap:6px; min-width:0; }
   .info .no { color:var(--mute); font-size:14px; font-weight:600; }
-  .info strong { font-variation-settings:var(--wide); font-weight:800; text-transform:uppercase; letter-spacing:-.02em; line-height:1; font-size:clamp(1.2rem,2.6vw,2.2rem); }
   .info .sub, .info time { color:var(--mute); font-size:15px; }
   .info .sum { font-size:16px; max-width:52ch; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .info time { margin-top:6px; color:var(--ink); font-weight:600; }
@@ -78,17 +92,5 @@ const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -1];
     .go, .info .sum { display:none; }
   }
 
-  /* prints: a loose pile of photos that straighten as they scroll in */
-  .prints { list-style:none; padding:36px 12px 0; display:grid; grid-template-columns:repeat(auto-fill,minmax(clamp(140px,22vw,240px),1fr)); gap:clamp(12px,2vw,24px); }
-  .prints li { transform:rotate(var(--r)); }
-  .prints img { width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; display:block; border:clamp(5px,.8vw,8px) solid var(--ink); border-bottom-width:clamp(18px,2.4vw,28px);
-    box-shadow:0 30px 60px -24px rgba(0,0,0,.85); transition:transform .5s var(--ease); }
-  .prints li:hover img { transform:rotate(calc(var(--r) * -1)) scale(1.04); }
-  .ig { color:var(--ink); text-decoration:none; } .ig:hover { text-decoration:underline; }
-
-  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
-    .prints li { animation:toss linear both; animation-timeline:view(); animation-range:entry 0% entry 90%; }
-    @keyframes toss { from { transform:translateY(80px) rotate(calc(var(--r) * 4)); opacity:0; } }
-  } }
-  @media (prefers-reduced-motion: reduce) { .prints li:hover img, .layer a:hover .art img { transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .layer a:hover .art img { transform:none; } }
 </style>

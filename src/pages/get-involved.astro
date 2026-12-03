@@ -6,9 +6,9 @@ import { u } from '../lib/url';
 
 const PARTNER = 'mailto:colorstackuofachapter@gmail.com?subject=' + encodeURIComponent('Partnering with ColorStack UofA');
 const ways = [
-  { title: 'Join the Discord', text: 'Where events, opportunities and study groups get posted first. Say hi in the intro channel.', href: DISCORD, cta: 'Join the Discord', c: 'var(--teal)' },
-  { title: 'Come to an event', text: "No sign-up needed for most events. Bring a friend, especially if it's your first time.", href: u('events/'), cta: 'See events', c: 'var(--green)' },
-  { title: 'Help run the chapter', text: 'Plan events, design posters, run LeetNites or manage socials. Tell us what you want to help with.', href: 'https://forms.gle/wV6T9eg2CgfzxZFo6', cta: 'Fill out the interest form', c: 'var(--gold)' },
+  { title: 'Join the Discord', text: 'Where events, opportunities and study groups get posted first. Say hi in the intro channel.', href: DISCORD, c: 'teal' },
+  { title: 'Come to an event', text: "No sign-up needed for most events. Bring a friend, especially if it's your first time.", href: u('events/'), c: 'green' },
+  { title: 'Help run the chapter', text: 'Plan events, design posters, run LeetNites or manage socials. Tell us what you want to help with.', href: 'https://forms.gle/wV6T9eg2CgfzxZFo6', c: 'gold' },
 ];
 const faq = [
   ['Who can join?', 'Anyone at the University of Alberta. We centre Black, Latinx and other underrepresented students in computing, and allies are welcome too.'],
@@ -20,31 +20,29 @@ const faq = [
   ['How can a company or club partner with us?', 'Email colorstackuofachapter@gmail.com with what you have in mind. See the partner section on this page for ideas.'],
 ];
 ---
-<Base title="Get involved" description="Join ColorStack UofA: Discord, events, volunteering, partnerships and FAQs.">
-  <section class="wrap head">
-    <h1>Get involved</h1>
-    <p class="lede">Open to students from every faculty and experience level. Here's how to jump in.</p>
+<Base title="Get involved" light="teal" description="Join ColorStack UofA: Discord, events, volunteering, partnerships and FAQs.">
+  <section class="wrap hello">
+    <div>
+      <h1>Get involved</h1>
+      <p class="lede">Open to students from every faculty and experience level. Here's how to jump in.</p>
+    </div>
+    <label class="badge">
+      <span class="hi"><b>Hello</b> my name is</span>
+      <input type="text" placeholder="Your name" maxlength="24" autocomplete="off" spellcheck="false" />
+    </label>
   </section>
 
   <section class="section" aria-labelledby="ways-h">
     <div class="side-head"><h2 id="ways-h">Add yourself to the stack</h2><span class="meta">Start with the first, stack the rest when you're ready</span></div>
-    <ol class="pile">
-      {ways.map((w, i) => {
+    <ol class="ways">
+      {ways.map(w => {
         const ext = w.href.startsWith('http');
-        return (
-          <li class="layer" style={`--i:${i}`}>
-            <div class="sheet way">
-              <span class="no num"><span class="dot" style={`--c:${w.c}`}></span>{String(i + 1).padStart(2, '0')}</span>
-              <div><h3>{w.title}</h3><p class="mute">{w.text}</p></div>
-              <a class="btn" href={w.href} target={ext ? '_blank' : undefined} rel="noopener">{w.cta} <Icon name={ext ? 'out' : 'arrow'} /></a>
-            </div>
-          </li>
-        );
+        return <li><a href={w.href} target={ext ? '_blank' : undefined} rel="noopener" style={`--c:var(--${w.c})`}><strong>{w.title}</strong><span>{w.text}</span><Icon name={ext ? 'out' : 'arrow'} size={40} /></a></li>;
       })}
     </ol>
   </section>
 
-  <section class="section" id="partner" aria-labelledby="partner-h">
+  <div class="flood band" style="--c:var(--gold)"><section class="section" id="partner" aria-labelledby="partner-h">
     <div class="side-head"><h2 id="partner-h">For partners</h2><span class="meta">Companies, clubs and university groups</span></div>
     <div class="partner">
       <p class="statement">We work with partners on things members actually use: practice, mentorship and real roles.</p>
@@ -56,7 +54,7 @@ const faq = [
       </dl>
       <div class="actions"><a class="btn solid" href={PARTNER}>Email the exec team <Icon name="mail" /></a></div>
     </div>
-  </section>
+  </section></div>
 
   <section class="section" aria-labelledby="faq-h">
     <div class="side-head"><h2 id="faq-h">Questions</h2></div>
@@ -68,17 +66,30 @@ const faq = [
 </Base>
 
 <style>
-  .head { padding-top:clamp(48px,7vw,96px); }
-  .head .lede { margin-top:18px; }
   section[id] { scroll-margin-top:90px; }
-  .way { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:16px clamp(20px,4vw,56px); align-items:center; padding:clamp(22px,3vw,40px); }
-  .way .no { display:flex; align-items:center; gap:10px; color:var(--mute); font-weight:700; }
-  .way h3 { font-variation-settings:var(--wide); font-weight:800; text-transform:uppercase; letter-spacing:-.02em; line-height:1; font-size:clamp(1.4rem,3vw,2.4rem); }
-  .way p { margin-top:10px; max-width:52ch; }
-  .way .btn { white-space:normal; }
-  @media (max-width:760px) { .way { grid-template-columns:1fr; } .way .btn { justify-self:start; } }
+  .hello { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1fr); gap:40px clamp(32px,5vw,80px); align-items:center; padding-block:clamp(40px,6vw,88px) 0; }
+  .hello h1 { font-size:clamp(4rem,8.4vw,8rem); }
+  .hello .lede { margin-top:24px; }
+  /* a name tag you can write on; the name sizes itself to fit and is never sent anywhere */
+  .badge { container-type:inline-size; display:block; background:var(--green); color:#07090A; border-radius:28px; padding:0 14px 28px; rotate:4deg; cursor:text; box-shadow:0 40px 70px -30px rgba(0,0,0,.9); transition:rotate .6s var(--spring); }
+  .badge:focus-within { rotate:0deg; outline:3px solid var(--gold); outline-offset:6px; }
+  .hi { display:block; text-align:center; padding:20px 0 18px; font-weight:600; font-size:clamp(1rem,4cqi,1.5rem); line-height:1.1; }
+  .hi b { display:block; font-family:var(--display); text-transform:uppercase; font-weight:900; font-size:17cqi; line-height:.85; }
+  .badge input { display:block; width:100%; height:42cqi; border:0; border-radius:6px; outline:0; padding:0 3cqi; background:#ECEAE4; color:#07090A; caret-color:var(--green); text-align:center;
+    font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:min(34cqi, 165cqi / var(--n,9)); }
+  .badge input::placeholder { color:#6b716e; opacity:1; }
+
+  .ways { list-style:none; padding:0; }
+  .ways a { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,22em) 40px; gap:12px clamp(20px,4vw,56px); align-items:center; padding:clamp(18px,2.4vw,32px) 12px; border-bottom:1px solid var(--rule); text-decoration:none; transition:background .25s, color .25s, padding .5s var(--ease); }
+  .ways strong { font-family:var(--display); text-transform:uppercase; font-weight:900; font-size:clamp(2.6rem,7vw,6.4rem); line-height:.86; color:var(--c); transition:color .25s; }
+  .ways a:is(:hover,:focus-visible) { background:var(--c); color:#07090A; padding-inline:28px; }
+  .ways a:is(:hover,:focus-visible) strong { color:#07090A; }
+  @media (max-width:820px) { .hello { grid-template-columns:1fr; } .ways a { grid-template-columns:minmax(0,1fr) 40px; } .ways span { grid-row:2; } }
+
+  .band { margin-top:clamp(72px,9vw,120px); padding-bottom:clamp(56px,7vw,96px); }
+  .band .section { padding-top:clamp(56px,7vw,96px); }
   .partner { display:grid; grid-template-columns:1fr 1fr; gap:24px clamp(32px,6vw,96px); padding-top:36px; }
-  .statement { font-size:clamp(1.4rem,2.4vw,2rem); line-height:1.22; font-weight:500; letter-spacing:-.015em; }
+  .statement { font-family:var(--display); text-transform:uppercase; font-size:clamp(2rem,4.4vw,4rem); line-height:.92; font-weight:800; }
   .offers div { padding:14px 0; border-bottom:1px solid var(--rule); }
   .offers div:first-child { padding-top:0; }
   .offers dt { font-weight:700; }
@@ -87,7 +98,7 @@ const faq = [
   @media (max-width:820px) { .partner { grid-template-columns:1fr; } }
   .faq { max-width:860px; }
   details { border-bottom:1px solid var(--rule); }
-  summary { cursor:pointer; padding:20px 0; font-weight:700; font-size:1.12rem; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:16px; }
+  summary { cursor:pointer; padding:20px 0; font-family:var(--display); text-transform:uppercase; font-weight:800; font-size:clamp(1.5rem,2.6vw,2.3rem); line-height:1; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:16px; }
   summary::-webkit-details-marker { display:none; }
   summary .icon { color:var(--mute); transition:transform .35s var(--ease); }
   details[open] summary .icon { transform:rotate(45deg); color:var(--ink); }
@@ -99,3 +110,9 @@ const faq = [
   }
   .contact { margin-top:28px; } .contact a { color:var(--ink); }
 </style>
+
+<script>
+  const name = document.querySelector<HTMLInputElement>('.badge input')!;
+  const fit = () => name.style.setProperty('--n', String(name.value.length || 9));
+  name.addEventListener('input', fit); fit();
+</script>

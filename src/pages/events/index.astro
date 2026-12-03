@@ -2,52 +2,87 @@
 import Base from '../../layouts/Base.astro';
 import TrackRow from '../../components/TrackRow.astro';
 import Icon from '../../components/Icon.astro';
-import { getData, DISCORD } from '../../lib/data';
-import { u } from '../../lib/url';
+import { getData, floorOf, DISCORD } from '../../lib/data';
+import { u, fmtDate } from '../../lib/url';
 
 const { events } = await getData();
 const upcoming = events.filter(e => !e.past);
 const past = events.filter(e => e.past).reverse();
+const bill = upcoming[0] ?? past[0];
 const types = [...new Set(events.map(e => e.type))].sort();
 ---
-<Base title="Events" description="Upcoming and past ColorStack UofA events: LeetNites, workshops, competitions and socials.">
-  <section class="wrap head">
+<Base title="Events" light="teal" description="Upcoming and past ColorStack UofA events: LeetNites, workshops, competitions and socials.">
+  <section class="wrap top">
     <h1>Events</h1>
-    <p class="lede">Coding sessions, workshops, competitions and socials. Free, and open to every experience level.</p>
-    <div class="actions">
-      <a class="btn" href={u('events.ics')}><Icon name="calendar" /> Subscribe to the calendar</a>
-      <a class="btn" href={DISCORD} target="_blank" rel="noopener">Get reminders in Discord <Icon name="out" /></a>
-    </div>
-    {types.length > 1 && (
-      <div class="chips filters" role="group" aria-label="Filter by type">
-        <button class="chip" aria-pressed="true" data-type="">All</button>
-        {types.map(t => <button class="chip" aria-pressed="false" data-type={t}>{t}</button>)}
+    <div>
+      <p class="lede">Coding sessions, workshops, competitions and socials. Free, and open to every experience level.</p>
+      <div class="actions">
+        <a class="btn" href={u('events.ics')}><Icon name="calendar" /> Subscribe to the calendar</a>
+        <a class="btn" href={DISCORD} target="_blank" rel="noopener">Get reminders in Discord <Icon name="out" /></a>
       </div>
-    )}
+    </div>
   </section>
 
+  {bill && (
+    <div class="wrap">
+      <a class="bill" href={u(`events/${bill.slug}/`)} style={`--c:var(--${floorOf(bill.type)})`}>
+        <time class="date" datetime={bill.start.toISOString()}>{fmtDate(bill.start, { month: 'short' }).replace('.', '')} {fmtDate(bill.start, { day: 'numeric' })}</time>
+        <img src={u(bill.image)} alt="" width="512" height="640" />
+        <span class="what">
+          <strong>{bill.name}</strong>
+          <span class="label">{bill.past ? 'Our latest event' : 'Next up'} · {fmtDate(bill.start, { weekday: 'long', hour: 'numeric', minute: '2-digit' })}{bill.location && ` · ${bill.location}`}</span>
+        </span>
+      </a>
+    </div>
+  )}
+
+  {types.length > 1 && (
+    <div class="wrap"><div class="chips filters" role="group" aria-label="Filter by type">
+      <button class="chip" aria-pressed="true" data-type="">All</button>
+      {types.map(t => <button class="chip" aria-pressed="false" data-type={t}>{t}</button>)}
+    </div></div>
+  )}
+
   <section class="section" aria-labelledby="up-h">
-    <div class="side-head"><h2 id="up-h">Upcoming</h2><span class="meta"><span class="dot"></span>Side A</span></div>
+    <div class="side-head"><h2 id="up-h">Upcoming</h2><span class="meta num">{upcoming.length} {upcoming.length === 1 ? 'event' : 'events'}</span></div>
     {upcoming.length
-      ? <ol class="tracklist">{upcoming.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
+      ? <ol class="tracklist lineup">{upcoming.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
       : <p class="empty">Nothing on the calendar right now. New events are announced in our <a href={DISCORD} target="_blank" rel="noopener">Discord</a> and on <a href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">Instagram</a> first.</p>}
   </section>
 
   {past.length > 0 && (
     <section class="section" aria-labelledby="past-h">
       <div class="side-head"><h2 id="past-h">Past events</h2><a class="meta more" href={u('stack/')}>Browse by season in the Stack <Icon name="arrow" size={16} /></a></div>
-      <ol class="tracklist past-list">{past.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
+      <ol class="tracklist lineup">{past.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
     </section>
   )}
 </Base>
 
 <style>
-  .head { padding-top:clamp(48px,7vw,96px); }
-  .head .lede { margin-top:18px; }
-  .filters { margin-top:36px; }
+  .top { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:24px 48px; padding-top:clamp(28px,3vw,44px); }
+  .top > div { max-width:540px; }
+  .top .actions { margin-top:18px; }
+
+  /* the date is the poster: it fills the page width, whatever the month */
+  .bill { container-type:inline-size; display:block; margin-top:clamp(28px,3vw,44px); text-decoration:none; }
+  .date { display:block; font-family:var(--display); font-weight:900; text-transform:uppercase; white-space:nowrap; font-size:34cqi; line-height:.76; letter-spacing:-.02em; color:var(--c); }
+  .bill img { float:left; width:24cqi; height:auto; margin:-5cqi 4cqi 0 3cqi; rotate:-5deg; box-shadow:0 30px 50px -20px rgba(0,0,0,.8); transition:rotate .6s var(--spring), scale .6s var(--spring); }
+  .bill:hover img { rotate:0deg; scale:1.05; }
+  .bill::after { content:""; display:block; clear:both; }
+  .what { display:block; padding-top:3cqi; overflow:hidden; }
+  .what strong { display:block; font-family:var(--display); text-transform:uppercase; font-weight:800; font-size:clamp(1.5rem,5cqi,3.8rem); line-height:.92; text-wrap:balance; }
+  .what .label { display:block; margin-top:14px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .date { animation:bill-up 1s var(--ease) backwards; }
+    @keyframes bill-up { from { clip-path:inset(0 0 100% 0); translate:0 30%; } to { clip-path:inset(0 0 -10% 0); } }
+  }
+  .filters { margin-top:clamp(48px,6vw,80px); }
+
+  /* point at an event and its row fills with the program's colour */
+  .lineup :global(.track strong) { font-size:clamp(1.8rem,5.4vw,5rem); color:var(--ink); }
+  .lineup :global(.track a::before) { background:var(--c); border-radius:0; }
+  .lineup :global(.track a:is(:hover,:focus-visible)), .lineup :global(.track a:is(:hover,:focus-visible) :is(strong,.sub,.no,.go)) { color:#07090A; }
   .more { color:var(--ink); text-decoration:none; } .more:hover { text-decoration:underline; }
-  .past-list :global(.track) { opacity:.75; }
-  .past-list :global(.track:hover) { opacity:1; }
 </style>
 
 <script>

@@ -1,201 +1,405 @@
 ---
 import Base from '../layouts/Base.astro';
-import Record from '../components/Record.astro';
-import TrackRow from '../components/TrackRow.astro';
 import Icon from '../components/Icon.astro';
+import TrackRow from '../components/TrackRow.astro';
 import { getData, DISCORD } from '../lib/data';
-import { u } from '../lib/url';
-import { photos } from '../lib/photos';
+import { u, fmtDate } from '../lib/url';
 
 const { events } = await getData();
 const upcoming = events.filter(e => !e.past);
-const recent = events.filter(e => e.past).reverse();
-// the cover already lists the next 3, so the lower list shows different events (one cover-<slug> per page keeps the view transition working)
-const more = upcoming.length > 3 ? upcoming.slice(3, 7) : recent.slice(0, 4);
-const year = new Date().getMonth() >= 7 ? new Date().getFullYear() : new Date().getFullYear() - 1; // academic year starts in September
-const season = `${year}–${String(year + 1).slice(2)}`;
+const next = upcoming[0];
+const list = upcoming.length ? upcoming.slice(0, 4) : events.filter(e => e.past).reverse().slice(0, 4);
+const said = 'Free for every faculty and experience level. Interview prep, project nights and career programming, mostly in person in CAB 273. Come once and bring a friend.';
 const PARTNER = 'mailto:colorstackuofachapter@gmail.com?subject=' + encodeURIComponent('Partnering with ColorStack UofA');
 
-const programs = [
-  { title: 'LeetNite', img: 'img/leetnite.jpg', c: 'var(--teal)', href: u('events/'), cta: 'Find the next LeetNite',
-    text: 'Interview-prep nights where you work through real problems in beginner, intermediate and advanced groups. Free food.' },
-  { title: 'Resource Lending', img: 'img/levelup.jpg', c: 'var(--green)', href: 'https://forms.gle/4HZTbE44SBWqmvz99', cta: 'Request access',
-    text: 'Borrow LeetCode Premium and other prep resources that can be hard to afford.' },
-  { title: 'Build and Pitch', img: 'img/buildnight.jpg', c: 'var(--gold)', href: u('events/'), cta: 'See past builds',
-    text: 'Team up on a real problem with mentor support, then pitch your solution to judges.' },
+// the logo's three bars, top to bottom; each is a floor of the chapter and a chapter of the scroll
+const floors = [
+  { title: 'LeetNite', step: 'Learn the patterns', c: 'teal', img: 'members', alt: 'Members working through problems at a LeetNite session in CAB 273',
+    text: 'Interview-prep nights where you work through real problems in beginner, intermediate and advanced groups. Free food.', href: u('events/'), cta: 'See the next LeetNite' },
+  { title: 'Community', step: 'Find your people', c: 'green', img: 'welcome', alt: 'Welcome to ColorStack poster: September 11, CAB 273',
+    text: 'Study nights, socials and welcome-back events with free food and games. Come to get work done or just to meet people.', href: u('events/'), cta: 'See what\'s on' },
+  { title: 'Build and Pitch', step: 'Build something real', c: 'gold', img: 'buildnight', alt: 'Build Night poster: build the ColorStack UofA website, November 20, CAB 273',
+    text: 'Team up on a real problem with mentor support, then pitch your solution to judges. This website started at Build Night.', href: u('stack/'), cta: 'See past builds' },
 ];
 ---
 <Base>
-  <section class="cover wrap">
-    <div class="art"><Record cover="img/members.jpg" alt="ColorStack UofA members at a chapter session" /></div>
-    <div class="copy">
-      <h1><span class="l1">ColorStack</span> <span class="l2">UofA</span></h1>
-      <p class="season num">Season {season} <span aria-hidden="true">/</span> University of Alberta</p>
-      <p class="lede">The University of Alberta chapter of ColorStack. Community, interview prep and career access for Black, Latinx and underrepresented students in computing. Allies welcome.</p>
-      {upcoming.length > 0 ? (
-        <ol class="tracklist mini" aria-label="Upcoming events">{upcoming.slice(0, 3).map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
-      ) : (
-        <p class="next-empty">Next release coming soon. New events are announced in the Discord first.</p>
-      )}
-      <div class="actions">
-        <a class="btn solid" href={DISCORD} target="_blank" rel="noopener">Join the Discord <Icon name="arrow" /></a>
-        <a class="btn" href={u('get-involved/#partner')}>Partner with us</a>
+  <section class="axo" aria-label="ColorStack UofA, floor by floor">
+    <div class="stage" id="stage" aria-hidden="true">
+      <img class="flat" src={u('logo.png')} alt="" width="600" height="600" />
+      <div class="tags">
+        {floors.map((f, i) => <span class="tag label" style={`--c:var(--${f.c})`} data-i={i}><b>{f.title}</b>{f.step}</span>)}
+      </div>
+    </div>
+
+    <div class="ch hero wrap" data-ch="0">
+      <div class="copy">
+        <h1>Three floors.<br />One stack.</h1>
+        <p class="lede">The University of Alberta chapter of ColorStack. Interview prep, project nights and career programming for Black, Latinx and underrepresented students in computing. Allies welcome.</p>
+        <div class="actions">
+          <a class="btn solid" href={DISCORD} target="_blank" rel="noopener">Join the Discord <Icon name="out" /></a>
+          <a class="btn" href={u('get-involved/#partner')}>Partner with us</a>
+        </div>
+        {next ? (
+          <a class="next" href={u(`events/${next.slug}/`)}>
+            <span class="label">Next up</span>
+            <strong>{next.name}</strong>
+            <time class="num label" datetime={next.start.toISOString()}>{fmtDate(next.start, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}{next.location && ` · ${next.location}`}</time>
+            <Icon name="arrow" />
+          </a>
+        ) : <p class="next label">New events are announced in the <a href={DISCORD} target="_blank" rel="noopener">Discord</a> first.</p>}
+      </div>
+      <p class="cue label">Scroll to take the stack apart</p>
+    </div>
+
+    {floors.map((f, i) => (
+      <div class="ch floor wrap" data-ch={i + 1} style={`--c:var(--${f.c})`}>
+        <div class="copy">
+          <p class="step label"><span class="slab"></span>Floor {i + 1} of 3 · {f.step}</p>
+          <h2>{f.title}</h2>
+          <p class="lede">{f.text}</p>
+          <div class="actions">
+            <a class="btn" href={f.href} target={f.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{f.cta} <Icon name={f.href.startsWith('http') ? 'out' : 'arrow'} /></a>
+          </div>
+        </div>
+        <figure class="ph"><img src={u(`img/${f.img}.jpg`)} alt={f.alt} loading="lazy" width="512" height="640" /></figure>
+      </div>
+    ))}
+
+    <div class="ch join wrap" data-ch="4">
+      <div class="copy">
+        <h2>Add yourself to the stack.</h2>
+        <p class="lede">Most of the chapter happens in person in CAB 273, and everything gets posted in the Discord first. Come once and bring a friend.</p>
+        <div class="actions">
+          <a class="btn solid" href={DISCORD} target="_blank" rel="noopener">Join the Discord <Icon name="out" /></a>
+          <a class="btn" href={u('get-involved/')}>Other ways to get involved <Icon name="arrow" /></a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section notes" aria-labelledby="notes-h">
-    <div class="side-head"><h2 id="notes-h">Liner notes</h2><span class="meta">About the chapter</span></div>
-    <div class="notes-body">
-      <p class="statement">We're a student-run community that helps Black, Latinx and other underrepresented students in computing <em>build skills, land internships and find their people in tech</em>, from first-years writing their first loop to seniors prepping for offers.</p>
-      <dl class="facts">
-        <div><dt>Chapter of</dt><dd><a href="https://www.colorstack.org" target="_blank" rel="noopener">ColorStack <Icon name="out" size={14} /></a></dd></div>
-        <div><dt>National network</dt><dd class="num">13,000+ members, 1,000+ schools</dd></div>
-        <div><dt>Home room</dt><dd>CAB 273, North Campus</dd></div>
-        <div><dt>Open to</dt><dd>Every faculty and experience level</dd></div>
-        <div><dt>Cost</dt><dd>Free, always</dd></div>
-      </dl>
-    </div>
+  <section class="section manifesto" aria-label="The chapter in brief">
+    <p class="said">{said.split(' ').map((w, i, a) => <span style={`--p:${(i / a.length).toFixed(3)}`}>{w} </span>)}</p>
   </section>
 
-  <section class="section" aria-labelledby="programs-h">
-    <div class="side-head"><h2 id="programs-h">Programs</h2><span class="meta"><span class="dot" style="--c:var(--teal)"></span>Side A</span></div>
-    <ol class="programs">
-      {programs.map((p, i) => (
-        <li class="program rise" style={`--c:${p.c}`}>
-          <span class="pno num">A{i + 1}</span>
-          <div class="pbody">
-            <h3 class="display">{p.title}</h3>
-            <p class="mute">{p.text}</p>
-            <a class="plink" href={p.href} target={p.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{p.cta} <Icon name={p.href.startsWith('http') ? 'out' : 'arrow'} size={16} /></a>
-          </div>
-          <img src={u(p.img)} alt="" loading="lazy" width="480" height="360" />
-        </li>
-      ))}
-    </ol>
+  <section class="section block" aria-labelledby="sheet-h">
+    <h2 id="sheet-h" class="sr">About the chapter</h2>
+    <dl class="title-block">
+      <div><dt class="label">Project</dt><dd>ColorStack UofA</dd></div>
+      <div><dt class="label">Network</dt><dd>ColorStack, <span class="num">13,000+</span> members at <span class="num">1,000+</span> schools</dd></div>
+      <div><dt class="label">Site</dt><dd>CAB 273, North Campus, Edmonton</dd></div>
+      <div><dt class="label">Cost</dt><dd>Free, every faculty and experience level</dd></div>
+    </dl>
   </section>
 
-  {more.length > 0 && (
-    <section class="section" aria-labelledby="events-h">
-      <div class="side-head"><h2 id="events-h">{upcoming.length > 3 ? 'More upcoming' : 'Recent events'}</h2><a class="meta link" href={u('events/')}>Full tracklist <Icon name="arrow" size={16} /></a></div>
-      <ol class="tracklist">{more.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
-    </section>
-  )}
-
-  <section class="strip" aria-label="Photos from chapter events">
-    <div class="reel">{photos.map(([f, alt]) => <figure><img src={u(`img/${f}.jpg`)} alt={alt} loading="lazy" width="600" height="750" /></figure>)}</div>
-    <div class="strip-link"><a class="btn small solid" href={u('stack/')}>Open the Stack <Icon name="arrow" size={16} /></a><a class="btn small" href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">More on Instagram <Icon name="out" size={16} /></a></div>
+  <section class="section" aria-labelledby="events-h">
+    <div class="side-head"><h2 id="events-h">{upcoming.length ? 'Coming up' : 'Recent events'}</h2><a class="meta more" href={u('events/')}>All events <Icon name="arrow" size={16} /></a></div>
+    {list.length
+      ? <ol class="tracklist">{list.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
+      : <p class="empty">New events are announced in the Discord first.</p>}
   </section>
 
-  <section class="section partner" aria-labelledby="partner-h">
-    <div class="partner-grid">
+  <section class="section" aria-labelledby="partner-h" style="--c:var(--gold)">
+    <div class="side-head"><h2 id="partner-h">Partner with the chapter</h2><span class="meta">Companies, clubs and university groups</span></div>
+    <div class="partner">
       <div>
-        <h2 id="partner-h">Put your company in the credits</h2>
-        <p class="lede">Meet students who show up every week to practise. We work with partners on events that are useful to members, not just logo placement.</p>
+        <p class="statement">Meet students who show up to practise. We work with partners on events members actually use, not just logo placement.</p>
         <div class="actions"><a class="btn solid" href={PARTNER}>Email the exec team <Icon name="mail" /></a></div>
       </div>
-      <ul class="ways">
-        <li><strong>Host a LeetNite</strong><span>Bring engineers to coach a session of interview practice.</span></li>
-        <li><strong>Run a workshop</strong><span>Resume reviews, mock interviews, or a tech talk from your team.</span></li>
-        <li><strong>Fund a program</strong><span>Food for a night, or seats in Resource Lending.</span></li>
-        <li><strong>Share roles</strong><span>Internships and new-grad postings go straight to members.</span></li>
-      </ul>
+      <dl class="ways">
+        <div><dt>Host a LeetNite</dt><dd>Bring engineers to coach a session of interview practice.</dd></div>
+        <div><dt>Run a workshop</dt><dd>Resume reviews, mock interviews, or a tech talk from your team.</dd></div>
+        <div><dt>Fund a program</dt><dd>Food for a night, or seats in Resource Lending.</dd></div>
+        <div><dt>Share roles</dt><dd>Internships and new-grad postings go straight to members.</dd></div>
+      </dl>
     </div>
-  </section>
-
-  <section class="section close">
-    <p class="display">Find your people in tech.</p>
-    <div class="actions"><a class="btn solid" href={DISCORD} target="_blank" rel="noopener">Join the Discord <Icon name="arrow" /></a><a class="btn" href={u('get-involved/')}>Ways to get involved</a></div>
   </section>
 </Base>
 
 <style>
-  .cover { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(32px,5vw,80px); align-items:center; padding-top:clamp(32px,6vw,72px); min-height:calc(100svh - 70px); padding-bottom:32px; }
-  .cover h1 { font-size:clamp(2.2rem,5.1vw,4.6rem); }
-  h1 span { display:block; }
-  h1 .l2 { color:var(--gold); }
-  /* the title is pressed on line by line, left to right, while the record lands */
-  h1 span { animation:press .9s var(--ease) both; } h1 .l2 { animation-delay:.3s; }
-  @keyframes press { from { clip-path:inset(-10% 100% -10% 0); transform:translateX(-.15em); } to { clip-path:inset(-10% -2% -10% 0); transform:none; } }
-  .copy > :not(h1) { animation:enter .8s var(--ease) both; }
-  .copy > :nth-child(2) { animation-delay:.45s } .copy > :nth-child(3) { animation-delay:.55s } .copy > :nth-child(4) { animation-delay:.65s } .copy > :nth-child(5) { animation-delay:.75s }
-  @keyframes enter { from { opacity:0; transform:translateY(14px); filter:blur(6px); } }
-  .season { margin-top:22px; font-weight:600; color:var(--ink); letter-spacing:.01em; }
-  .season span { color:var(--mute); margin-inline:6px; }
-  .lede { margin-top:14px; }
-  .mini { margin-top:28px; border-top:1px solid var(--rule-strong); }
-  .mini :global(.go) { display:none; }
-  @media (min-width:641px) {
-    .mini :global(.track a) { grid-template-columns:2.5ch 48px minmax(0,1fr) auto; padding-block:12px; }
-    .mini :global(.thumb) { width:48px; height:48px; }
-  }
-  .next-empty { margin-top:28px; padding:18px 0; border-block:1px solid var(--rule-strong); color:var(--mute); }
-  @media (max-width:900px) {
-    .cover { grid-template-columns:1fr; min-height:0; }
-    .art { max-width:420px; width:88%; }
-    /* on phones the join button comes before the tracklist so it sits in the first screen */
-    .copy { display:flex; flex-direction:column; }
-    .mini, .next-empty { order:1; }
-  }
-  @media (prefers-reduced-motion: reduce) { .copy > :not(h1), h1 span { animation:none; } .program:hover img, .reel figure:hover img { transform:none; } }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
-  .notes-body { display:grid; grid-template-columns:1.4fr 1fr; gap:clamp(32px,6vw,96px); padding-top:40px; }
-  .statement { font-size:clamp(1.4rem,2.6vw,2.1rem); line-height:1.22; font-weight:500; letter-spacing:-.015em; max-width:none; }
-  .statement em { font-style:normal; font-weight:700; }
-  .facts div { display:grid; grid-template-columns:9.5em 1fr; gap:16px; padding:12px 0; border-bottom:1px solid var(--rule); }
-  .facts div:first-child { padding-top:0; }
-  dt { color:var(--mute); font-size:15px; }
-  dd { margin:0; font-weight:600; }
-  dd a { text-decoration:none; } dd a:hover { text-decoration:underline; }
-  @media (max-width:820px) { .notes-body { grid-template-columns:1fr; } }
+  /* the stage: pinned for the whole story; the chapters scroll over it */
+  .axo { position:relative; }
+  /* the stage keeps its height so it un-pins with the last chapter; the first chapter is pulled up over it */
+  .stage { position:sticky; top:0; height:100svh; overflow:hidden; z-index:0;
+    background:radial-gradient(55% 60% at var(--lx,70%) 50%, color-mix(in oklab, var(--light) 34%, transparent), transparent 72%), var(--ground);
+    transition:--light 1s var(--ease); }
+  .stage + .ch { margin-top:-100svh; }
+  .stage :global(canvas) { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  /* the flat logo stands in until WebGL draws, and stays when there is none */
+  .flat { position:absolute; width:min(34vw,420px); right:12vw; top:50%; translate:0 -50%; transition:opacity .6s; }
+  .stage.gl .flat { opacity:0; }
+  .tags { position:absolute; inset:0; pointer-events:none; }
+  .tag { position:absolute; left:0; top:0; display:none; gap:2px; flex-direction:column; padding-left:72px; white-space:nowrap; opacity:var(--o,0); line-height:1.2; }
+  .stage.gl .tag { display:flex; }
+  .tag b { color:var(--ink); font-family:var(--display); text-transform:uppercase; font-size:26px; font-weight:800; line-height:1; }
+  /* the leader line draws on as its floor is called out */
+  .tag::before { content:""; position:absolute; left:0; top:.65em; width:60px; height:1px; background:var(--c); transform:scaleX(var(--o,0)); transform-origin:left; }
+  .tag::after { content:""; position:absolute; left:-4px; top:calc(.65em - 4px); width:9px; height:9px; border-radius:50%; background:var(--c); }
 
-  .programs { list-style:none; padding:0; }
-  .program { display:grid; grid-template-columns:4ch minmax(0,1fr) minmax(0,300px); gap:clamp(20px,3vw,48px); align-items:center; padding:clamp(24px,3vw,36px) 0; border-bottom:1px solid var(--rule); }
-  .pno { align-self:start; font-weight:700; color:var(--c); padding-top:.35em; }
-  .program h3 { font-size:clamp(1.8rem,4.2vw,3.4rem); text-transform:uppercase; line-height:.95; }
-  .program p { margin-top:12px; font-size:1.05rem; }
-  .plink { display:inline-flex; align-items:center; gap:8px; margin-top:16px; font-weight:700; text-decoration:none; border-bottom:1px solid var(--c); padding-bottom:3px; }
-  .plink .icon { transition:transform .3s var(--ease); } .plink:hover .icon { transform:translate(3px,0); }
-  .program img { width:100%; height:auto; display:block; box-shadow:0 30px 60px -24px rgba(0,0,0,.85); transition:transform .6s var(--ease); }
-  .program:hover img { transform:scale(1.03) rotate(-1deg); }
-  /* posters slide up out of their frame and drift a little slower than the page */
+  /* no room beside the stack: the names sit on the floors themselves */
+  /* the second line only shows once a floor is over 70px tall */
+  .stage.inset .tag { padding:0; text-align:center; color:var(--black); font-size:clamp(0px,calc((var(--unit) - 70px) * 99),12.5px); }
+  .stage.inset .tag b { color:var(--black); font-size:clamp(14px,calc(var(--unit) * .42),30px); }
+  .stage.inset .tag::before, .stage.inset .tag::after { display:none; }
+
+  .ch { position:relative; z-index:1; min-height:100svh; display:flex; align-items:center; }
+  .copy { max-width:min(560px,44vw); }
+  .hero { min-height:calc(100svh - 104px); padding-top:48px; padding-bottom:clamp(40px,7vh,80px); flex-direction:column; justify-content:flex-end; align-items:flex-start; }
+  .hero .copy { max-width:min(760px,56vw); }
+  .hero h1 { font-size:clamp(4rem,9.6vw,9.5rem); }
+  .hero .lede { margin-top:24px; max-width:34em; }
+  .next { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:4px 16px; margin-top:32px; padding:14px 0; border-block:1px solid var(--rule); text-decoration:none; max-width:520px; }
+  .next strong { font-size:1.05rem; }
+  .next time { grid-column:2; }
+  .next .icon { grid-row:1 / span 2; grid-column:3; transition:transform .3s var(--ease); }
+  .next:hover .icon { transform:translateX(4px); }
+  .next > .label:first-child { grid-row:1 / span 2; color:var(--green); }
+  p.next { display:block; } p.next a { color:var(--ink); }
+  .cue { position:absolute; right:var(--pad); bottom:clamp(40px,7vh,80px); }
+
+  .floor { min-height:140svh; }
+  .floor h2 { font-size:clamp(4rem,9vw,8.5rem); margin-top:14px; }
+  .floor .lede { margin-top:20px; }
+  .step { display:flex; align-items:center; gap:12px; color:var(--ink); }
+  .slab { width:36px; height:10px; border-radius:6px 6px 0 6px; background:var(--c); }
+  /* with WebGL the photo stands on its floor in the scene; this copy is for no-WebGL and reduced motion */
+  .ph { margin:0 0 0 auto; width:min(30vw,340px); }
+  .ph img { width:100%; height:auto; display:block; border-radius:18px; }
+  .stage-live .ph { display:none; }
+
+  .join { min-height:120svh; }
+  .join h2 { font-size:clamp(3.6rem,8vw,7.5rem); }
+  .join .lede { margin-top:20px; }
+
+  /* the statement lights word by word as it crosses the screen; without scroll timelines it is simply lit */
+  .manifesto { padding-bottom:clamp(24px,4vw,48px); }
+  .said { max-width:none; font-family:var(--label); text-transform:uppercase; font-weight:500; font-size:clamp(1.5rem,3.4vw,3.1rem); line-height:1.1; letter-spacing:-.03em; view-timeline-name:--said; }
   @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
-    .program img { animation:pull linear both; animation-timeline:view(); animation-range:entry 0% exit 100%; }
-    @keyframes pull { 0% { clip-path:inset(100% 0 0 0); translate:0 60px; } 30% { clip-path:inset(0); translate:0 20px; } 100% { clip-path:inset(0); translate:0 -30px; } }
+    .said span { animation:lit linear both; animation-timeline:--said; animation-range:cover calc(18% + var(--p) * 34%) cover calc(24% + var(--p) * 34%); }
+    @keyframes lit { from { color:#3b403e; } }
   } }
-  @media (max-width:720px) {
-    .program { grid-template-columns:1fr; }
-    .pno { padding:0; }
-    .program img { order:-1; max-width:min(100%,360px); }
+
+  /* the title block in the corner of every architectural sheet */
+  .block { padding-top:clamp(40px,6vw,72px); }
+  .title-block { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule-strong); border-radius:4px; }
+  .title-block div { padding:18px 20px 20px; border-right:1px solid var(--rule); }
+  .title-block div:last-child { border-right:0; }
+  .title-block dd { margin:6px 0 0; font-weight:600; line-height:1.35; }
+
+  .more { color:var(--ink); text-decoration:none; } .more:hover { text-decoration:underline; }
+  .partner { display:grid; grid-template-columns:1fr 1fr; gap:24px clamp(32px,6vw,96px); padding-top:36px; }
+  .statement { font-size:clamp(1.4rem,2.4vw,2rem); line-height:1.22; font-weight:500; letter-spacing:-.015em; }
+  .ways div { padding:14px 0; border-bottom:1px solid var(--rule); }
+  .ways div:first-child { padding-top:0; }
+  .ways dt { font-weight:700; }
+  .ways dd { margin:4px 0 0; color:var(--mute); font-size:15.5px; }
+
+  /* stacked layout; the script's matchMedia uses the same query */
+  @media (max-width:900px) and (max-aspect-ratio:1/1) {
+    .copy { max-width:none; }
+    /* the object takes the top of the screen; copy sits on a scrim at the bottom */
+    .ch { align-items:flex-end; padding-bottom:0; }
+    .ch .copy { max-width:none; background:linear-gradient(transparent, rgba(7,9,10,.86) 18%); padding-block:40px clamp(32px,6vh,64px); margin-inline:calc(var(--pad) * -1); padding-inline:var(--pad); }
+    .hero, .floor { flex-direction:column; justify-content:flex-end; align-items:stretch; }
+    .hero { padding-top:30svh; }
+    .hero h1, .floor h2, .join h2 { font-size:clamp(2.8rem,13vw,3.6rem); }
+    /* one screen each, so the copy is in view while its floor is open */
+    .floor, .join { min-height:100svh; }
+    .ph { margin:24px 0 0; width:min(70vw,300px); }
+    .flat { width:56vw; right:22vw; top:30%; }
+    .cue { display:none; }
   }
-
-  .side-head .link { text-decoration:none; color:var(--ink); }
-  .side-head .link:hover { text-decoration:underline; }
-
-  /* photo reel slides sideways as the page scrolls; a plain scroll row where scroll timelines are unsupported */
-  .strip { margin-top:clamp(72px,10vw,128px); overflow:hidden; position:relative; }
-  .reel { display:flex; gap:12px; padding-inline:var(--pad); width:max-content; }
-  .reel figure { margin:0; position:relative; overflow:hidden; }
-  .reel img { height:clamp(220px,30vw,400px); width:auto; aspect-ratio:4/5; object-fit:cover; display:block; transition:transform .7s var(--ease), filter .7s; }
-  .reel:hover img { filter:brightness(.6) saturate(.7); }
-  .reel figure:hover img { transform:scale(1.06); filter:none; }
-  .strip-link { margin:20px var(--pad) 0; display:flex; flex-wrap:wrap; gap:10px; }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .reel { animation:pan linear both; animation-timeline:view(); animation-range:cover; }
-      @keyframes pan { from { transform:translateX(0); } to { transform:translateX(calc(-100% + 100vw)); } }
-    }
+  /* phones on their side: keep the copy clear of the header */
+  @media (max-height:500px) and (min-aspect-ratio:1/1) {
+    .floor, .join { padding-top:64px; }
+    .hero h1, .floor h2, .join h2 { font-size:2.6rem; }
   }
-  @supports not (animation-timeline: view()) { .strip { overflow-x:auto; } }
-
-  .partner-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,6vw,96px); padding:clamp(32px,5vw,64px); background:var(--sleeve); border:1px solid var(--rule); }
-  .partner .lede { margin-top:16px; }
-  .ways { list-style:none; padding:0; }
-  .ways li { display:grid; gap:4px; padding:16px 0; border-bottom:1px solid var(--rule); }
-  .ways li:first-child { padding-top:0; }
-  .ways span { color:var(--mute); font-size:15px; }
-  @media (max-width:820px) { .partner-grid { grid-template-columns:1fr; } }
-
-  .close { text-align:left; }
-  .close .display { font-size:clamp(2.2rem,4.6vw,4.2rem); max-width:12ch; }
+  @media (max-width:900px) {
+    .title-block { grid-template-columns:1fr 1fr; }
+    .title-block div:nth-child(2) { border-right:0; }
+    .title-block div:nth-child(-n+2) { border-bottom:1px solid var(--rule); }
+    .partner { grid-template-columns:1fr; }
+  }
 </style>
+
+<script>
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+  const stage = document.getElementById('stage')!;
+  const axo = stage.parentElement!;
+  const chapters = [...axo.querySelectorAll<HTMLElement>('.ch')];
+  const tags = [...stage.querySelectorAll<HTMLElement>('.tag')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer: THREE.WebGLRenderer | undefined;
+  // reduced motion keeps the flat logo and the photos in the page; the scroll story is motion, so it does not run
+  if (!reduce) try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { /* no WebGL: the flat logo stays */ }
+  if (renderer) start(renderer);
+
+  function start(renderer: THREE.WebGLRenderer) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    stage.prepend(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
+    const key = new THREE.DirectionalLight(0xffffff, 1.3);
+    key.position.set(4, 8, 8);
+    const glow = new THREE.PointLight(0xffffff, 30, 14, 1.6);
+    scene.add(key, glow);
+
+    // measured from logo.png: bar 4.08 x 1, gap .66; R just under the bar height leaves a sliver of straight edge so the bevel has no cusp
+    const W = 4.08, H = 1, R = 0.92, P = Math.PI;
+    const bar = ([tl, tr, br, bl]: number[]) => {
+      const s = new THREE.Shape(), x0 = -W / 2, x1 = W / 2, y0 = -H / 2, y1 = H / 2;
+      s.moveTo(x0 + (bl ? R : 0), y0);
+      s.lineTo(x1 - (br ? R : 0), y0); if (br) s.absarc(x1 - R, y0 + R, R, -P / 2, 0, false);
+      s.lineTo(x1, y1 - (tr ? R : 0)); if (tr) s.absarc(x1 - R, y1 - R, R, 0, P / 2, false);
+      s.lineTo(x0 + (tl ? R : 0), y1); if (tl) s.absarc(x0 + R, y1 - R, R, P / 2, P, false);
+      s.lineTo(x0, y0 + (bl ? R : 0)); if (bl) s.absarc(x0 + R, y0 + R, R, P, P * 1.5, false);
+      const g = new THREE.ExtrudeGeometry(s, { depth: 0.62, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.045, bevelSegments: 6, curveSegments: 48 });
+      g.center();
+      return g;
+    };
+    const colours = ['#54978B', '#18A04E', '#E0C21A'];
+    const photos = ['members', 'welcome', 'buildnight'];
+    const corners = [[1, 1, 0, 0], [0, 1, 0, 1], [0, 0, 1, 1]];
+    const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+    const loader = new THREE.TextureLoader();
+
+    const PH = 4; // photo height, in slab heights
+    const turn = new THREE.Group(), lift = new THREE.Group();
+    turn.add(lift); scene.add(turn);
+    const floors = colours.map((c, i) => {
+      const mat = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.3, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true });
+      const slab = new THREE.Mesh(bar(corners[i]), mat);
+      const tex = loader.load(`${base}img/${photos[i]}.jpg`, ({ image }) => { photo.geometry.scale(image.width / image.height, 1, 1); dirty = true; });
+      tex.colorSpace = THREE.SRGBColorSpace;
+      // the floor's room: the program's photo stands on the slab, and develops in when its floor is open
+      const photo = new THREE.Mesh(new THREE.PlaneGeometry(PH, PH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, toneMapped: false }));
+      lift.add(slab, photo);
+      return { slab, photo, mat, colour: new THREE.Color(c) };
+    });
+
+    // keyframes, one per chapter: pitch between floors, slab depth, turn, which floor is centred, photo reveal, light
+    type K = { pitch: number; depth: number; rx: number; ry: number; focus: number; show: number[]; dim: number[]; light: string; tags: number[] };
+    const white = '#ECEAE4';
+    const keys: K[] = [
+      { pitch: 1.66, depth: 1, rx: 0.16, ry: -0.42, focus: 1, show: [0, 0, 0], dim: [1, 1, 1], light: colours[0], tags: [1, 1, 1] },
+      ...colours.map((c, i) => ({ pitch: 5.4, depth: 3.4, rx: 0.32, ry: -0.5, focus: i, show: [0, 1, 2].map(j => +(j === i)), dim: [0, 1, 2].map(j => (j === i ? 1 : 0.28)), light: c, tags: [0, 0, 0] })),
+      { pitch: 1.66, depth: 1, rx: 0, ry: 0, focus: 1, show: [0, 0, 0], dim: [1, 1, 1], light: white, tags: [0, 0, 0] },
+    ];
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    const ease = (t: number) => t * t * (3 - 2 * t);
+
+    const stacked = matchMedia('(max-width:900px) and (max-aspect-ratio:1/1)');
+    const head = document.querySelector<HTMLElement>('.site-head')!;
+    const TAG = 280; // px the leader line and label need beside the stack
+    // per chapter: where the stack's centre goes on the stage, and how many px one slab height gets
+    let views: { x: number; y: number; unit: number }[] = [];
+    let inset = false, dirty = true, f = 0, pos = 0, shown = 0, lightIdx = -1, w = 0, h = 0;
+    const size = () => {
+      if (w === stage.clientWidth && h === stage.clientHeight && renderer.getPixelRatio() === Math.min(devicePixelRatio, 2)) return;
+      const resized = w > 0;
+      w = stage.clientWidth; h = stage.clientHeight;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // chapter heights follow the window, so put the reader back where they were in the story
+      const at = Math.floor(pos + 0.5);
+      if (resized && scrollY > 0 && at < chapters.length) {
+        const r = chapters[at].getBoundingClientRect();
+        scrollTo({ top: scrollY + r.top + (pos + 0.5 - at) * r.height - innerHeight / 2, behavior: 'instant' });
+      }
+      // fit the stack into the space each chapter's copy leaves free
+      const pad = parseFloat(getComputedStyle(chapters[0]).paddingLeft), axoTop = axo.getBoundingClientRect().top;
+      views = chapters.map((ch, i) => {
+        const r = ch.getBoundingClientRect(), c = ch.querySelector('.copy')!.getBoundingClientRect();
+        const open = i > 0 && i < chapters.length - 1;
+        const top = i ? head.offsetHeight : 0;
+        const bottom = stacked.matches ? c.top + 40 - (i ? r.top + r.height / 2 - h / 2 : axoTop) : i ? h : h - axoTop - scrollY;
+        const left = stacked.matches ? pad : c.right + 24;
+        let right = w - pad;
+        if (!i) { inset = stacked.matches || right - left - TAG < 240; if (!inset) right -= TAG; }
+        return { x: (left + right) / 2, y: (top + bottom) / 2, unit: Math.min((right - left) / (open ? 5.1 : 4.6), (bottom - top) / (open ? 5.9 : 6)) };
+      });
+      stage.classList.toggle('inset', inset);
+      stage.style.setProperty('--unit', `${views[0].unit}px`);
+      stage.style.setProperty('--lx', `${views[1].x}px`);
+      dirty = true;
+    };
+    camera.position.z = 21;
+    size();
+
+    // f is the chapter index centred in the viewport, continuous: 0 hero, 1 to 3 floors, 4 join
+    const measure = () => {
+      const mid = innerHeight / 2;
+      let v = 0;
+      chapters.forEach((c, i) => { const r = c.getBoundingClientRect(); if (r.top <= mid) v = i + Math.min(1, (mid - r.top) / r.height) - 0.5; });
+      pos = v;
+      f = Math.max(0, Math.min(chapters.length - 1, v));
+    };
+    addEventListener('scroll', () => (dirty = true), { passive: true });
+
+    const anchor = new THREE.Vector3();
+    const t0 = performance.now();
+    let visible = true, raf = 0, last = 0;
+    const glowA = new THREE.Color(), glowB = new THREE.Color();
+    const frame = (now: number) => {
+      raf = 0;
+      // time-based damping, so 120Hz screens ease at the same speed as 60Hz ones; a frame after a pause counts as one 60Hz frame
+      const dt = last && now - last < 100 ? (now - last) / 1000 : 1 / 60;
+      last = now;
+      const intro = Math.min(1, (now - t0) / 1600);
+      measure();
+      shown += (f - shown) * (1 - Math.exp(-dt * 9));
+      if (Math.abs(f - shown) < 0.0005) shown = f;
+      const i0 = Math.floor(shown), i1 = Math.min(keys.length - 1, i0 + 1), t = ease(shown - i0);
+      const a = keys[i0], b = keys[i1];
+      const pitch = lerp(a.pitch, b.pitch, t), depth = lerp(a.depth, b.depth, t);
+      const va = views[i0], vb = views[i1];
+      camera.zoom = (lerp(va.unit, vb.unit, t) * 2 * 21 * Math.tan((14 * P) / 180)) / h;
+      camera.setViewOffset(w, h, w / 2 - lerp(va.x, vb.x, t), h / 2 - lerp(va.y, vb.y, t), w, h);
+      // the stack drops into place on load, bottom floor first
+      turn.rotation.set(lerp(a.rx, b.rx, t), lerp(a.ry, b.ry, t) - (1 - ease(intro)) * 0.9, 0);
+      lift.position.y = (lerp(a.focus, b.focus, t) - 1) * pitch - 1.7 * (lerp(a.show.reduce((s, x) => s + x, 0), b.show.reduce((s, x) => s + x, 0), t));
+      floors.forEach((fl, i) => {
+        const land = ease(Math.min(1, Math.max(0, intro * 1.6 - (2 - i) * 0.25)));
+        fl.slab.position.y = (1 - i) * pitch + (1 - land) * 6;
+        fl.slab.scale.z = depth;
+        fl.mat.opacity = lerp(a.dim[i], b.dim[i], t) * land;
+        const show = lerp(a.show[i], b.show[i], t);
+        fl.photo.position.set(0, fl.slab.position.y + H / 2 + PH / 2 - 0.15, 0);
+        fl.photo.rotation.y = -turn.rotation.y * 0.55;
+        fl.photo.scale.setScalar(0.7 + 0.3 * show);
+        (fl.photo.material as THREE.MeshBasicMaterial).opacity = show * land;
+        // develop: the print comes up out of the dark
+        (fl.photo.material as THREE.MeshBasicMaterial).color.setScalar(0.08 + 0.92 * show);
+        // label: a leader line from the right end of the slab's top edge, or the slab's own face when there is no room beside it
+        if (inset) anchor.set(0, fl.slab.position.y, 0.37 * depth); else anchor.set(W / 2, fl.slab.position.y + H / 2 - 0.1, -0.31 * depth);
+        anchor.applyMatrix4(lift.matrixWorld).project(camera);
+        tags[i].style.setProperty('--o', (lerp(a.tags[i], b.tags[i], t) * land).toFixed(3));
+        tags[i].style.transform = `translate(${((anchor.x + 1) / 2) * w + (inset ? 0 : 28)}px, ${((1 - anchor.y) / 2) * h - (inset ? 0 : 10)}px)` + (inset ? ' translate(-50%, -50%)' : '');
+      });
+      const near = Math.round(shown);
+      if (near !== lightIdx) { lightIdx = near; stage.style.setProperty('--light', keys[near].light); }
+      // the lamp follows the scroll between floor colours instead of switching at the midpoint
+      glow.color.lerpColors(glowA.set(a.light), glowB.set(b.light), t);
+      glow.intensity = lerp(i0 === keys.length - 1 ? 6 : 30, i1 === keys.length - 1 ? 6 : 30, t);
+      glow.position.set(2, 2, 5);
+      turn.updateMatrixWorld();
+      renderer.render(scene, camera);
+      stage.classList.add('gl'); axo.classList.add('stage-live');
+      if (visible && (shown !== f || intro < 1 || dirty)) { dirty = false; raf = requestAnimationFrame(frame); } else last = 0;
+    };
+    const kick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', () => { size(); kick(); });
+    // copy widths change when the web fonts arrive
+    document.fonts.ready.then(() => { w = 0; size(); kick(); });
+    // stop drawing while the stage is off screen
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); }).observe(axo);
+    loader.manager.onLoad = kick;
+    kick();
+  }
+</script>

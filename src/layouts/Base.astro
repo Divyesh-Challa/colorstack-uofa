@@ -1,8 +1,9 @@
 ---
 import { u } from '../lib/url';
 import { DISCORD } from '../lib/data';
-interface Props { title?: string; description?: string; image?: string }
-const { title, description = 'Community, career prep and events for Black, Latinx and underrepresented students in computing at the University of Alberta.', image = 'og-image.png' } = Astro.props;
+// light: the program colour that lights this page (teal, green or gold), as in the home page's floors
+interface Props { title?: string; description?: string; image?: string; light?: 'teal' | 'green' | 'gold' }
+const { title, description = 'Community, career prep and events for Black, Latinx and underrepresented students in computing at the University of Alberta.', image = 'og-image.png', light } = Astro.props;
 const full = title ? `${title} · ColorStack UofA` : 'ColorStack UofA';
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
 const nav = [['events/', 'Events'], ['stack/', 'The Stack'], ['resources/', 'Resources'], ['get-involved/', 'Get involved']];
@@ -12,35 +13,36 @@ const ogImage = new URL(u(image), Astro.site).href;
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{full}</title>
   <meta name="description" content={description} />
-  <meta name="theme-color" content="#0B0B0C" />
+  <meta name="theme-color" content="#07090A" />
   <meta name="color-scheme" content="dark" />
   <link rel="icon" type="image/png" href={u('favicon.png')} />
   <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
-  <link rel="preload" href={u('fonts/archivo-var.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&family=Sofia+Sans+Condensed:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content={full} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={ogImage} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="alternate" type="text/calendar" title="ColorStack UofA events" href={u('events.ics')} />
-  <style is:inline set:html={`@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url("${u('fonts/archivo-var.woff2')}") format("woff2");}`} />
 </head>
-<body>
+<body style={light && `--light:var(--${light})`}>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="util"><span>A chapter of <a href="https://www.colorstack.org" target="_blank" rel="noopener">ColorStack</a>, the national network for Black and Latinx computing students</span><span class="city">Edmonton, Alberta</span></div>
   <header class="site-head">
-    <a class="brand" href={u()} aria-label="ColorStack UofA home"><img src={u('logo.png')} alt="" width="30" height="30" /><span>ColorStack <b>UofA</b></span></a>
+    <a class="brand" href={u()} aria-label="ColorStack UofA home"><img src={u('logo.png')} alt="" width="40" height="40" /><span><b>ColorStack UofA</b><small>University of Alberta chapter</small></span></a>
     <nav aria-label="Main">
       {nav.map(([href, label]) => <a href={u(href)} aria-current={path.startsWith('/' + href) ? 'page' : undefined}>{label}</a>)}
     </nav>
-    <a class="btn solid small" href={DISCORD} target="_blank" rel="noopener">Join Discord</a>
+    <a class="btn join small" href={DISCORD} target="_blank" rel="noopener">Join the Discord</a>
   </header>
   <main id="main"><slot /></main>
   <footer class="site-foot">
     <div class="foot-title">
-      <img src={u('logo.png')} alt="" width="44" height="44" />
       <p><strong>ColorStack UofA</strong><br />ColorStack Student Chapter, University of Alberta, Edmonton. A chapter of the national <a href="https://www.colorstack.org" target="_blank" rel="noopener">ColorStack</a> network.</p>
     </div>
     <dl class="credits">
@@ -49,70 +51,103 @@ const ogImage = new URL(u(image), Astro.site).href;
       <div><dt>Contact</dt><dd><a href="mailto:colorstackuofachapter@gmail.com">Email the exec team</a></dd><dd><a href={u('get-involved/#partner')}>Partner with us</a></dd><dd><a href={u('events.ics')}>Calendar feed</a></dd></div>
     </dl>
   </footer>
+  <script>
+    // fade sections up as they scroll into view, once
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+    // inertial wheel scrolling; it drives native scroll, so sticky, scroll timelines and the home stage keep working
+    import Lenis from 'lenis';
+    import 'lenis/dist/lenis.css';
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new Lenis({ autoRaf: true, anchors: true, lerp: 0.11 });
+  </script>
 </body>
 </html>
 
 <style is:global>
+  /* the page's light: each program floor relights the page in its colour (see the home page stage) */
+  @property --light { syntax:'<color>'; inherits:true; initial-value:#54978B; }
   :root {
-    --ground:#0B0B0C; --sleeve:#151515; --raise:#1C1C1C; --rule:rgba(237,235,228,.14); --rule-strong:rgba(237,235,228,.32);
-    --ink:#EDEBE4; --mute:#A3A098; --teal:#54978B; --green:#18A04E; --gold:#E0C21A;
-    --pad:clamp(16px,4.5vw,64px); --max:1320px;
-    --ease:cubic-bezier(.16,1,.3,1);
-    --wide:"wdth" 125; --display-weight:800;
+    --ground:#07090A; --sleeve:#0E1112; --raise:#14181A; --rule:rgba(236,234,228,.12); --rule-strong:rgba(236,234,228,.26);
+    --ink:#ECEAE4; --mute:#9BA39F; --black:#07090A; --teal:#54978B; --green:#18A04E; --gold:#E0C21A;
+    --label:"JetBrains Mono",ui-monospace,monospace; --display:"Sofia Sans Condensed",system-ui,sans-serif;
+    --pad:max(16px,min(4.5vw,64px)); --max:1320px;
+    --ease:cubic-bezier(.16,1,.3,1); --spring:cubic-bezier(.34,1.56,.64,1);
+    --wide:normal; --display-weight:900;
+    color-scheme:dark;
   }
   @view-transition { navigation:auto; }
-  /* page change: the header holds still, the old page sinks away and the new one lifts in */
+  /* page change: the header holds still, the old page fades away and the new one lifts in */
   .site-head { view-transition-name:site-head; }
   ::view-transition-old(root) { animation:vt-out .22s ease-in both; }
-  ::view-transition-new(root) { animation:vt-in .45s var(--ease) both; }
+  ::view-transition-new(root) { animation:vt-in .5s var(--ease) both; }
   ::view-transition-group(*) { animation-duration:.55s; animation-timing-function:var(--ease); }
-  @keyframes vt-out { to { opacity:0; transform:translateY(-12px); filter:blur(4px); } }
-  @keyframes vt-in { from { opacity:0; transform:translateY(18px); } }
+  ::view-transition-old(.ev-title), ::view-transition-new(.ev-title) { height:100%; width:auto; }
+  @keyframes vt-out { to { opacity:0; transform:translateY(-10px); filter:blur(4px); } }
+  @keyframes vt-in { from { opacity:0; transform:translateY(18px); filter:blur(4px); } }
 
   * { box-sizing:border-box; margin:0; }
-  html { scroll-behavior:smooth; scrollbar-color:#3a3a38 var(--ground); -webkit-text-size-adjust:100%; }
-  body { background:var(--ground); color:var(--ink); font-family:"Archivo",system-ui,sans-serif; font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased; overflow-x:clip; caret-color:var(--gold); }
-  /* faint print grain over everything, like matte sleeve stock */
-  body::after { content:""; position:fixed; inset:0; z-index:40; pointer-events:none; opacity:.06; mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  ::selection { background:var(--gold); color:#0B0B0C; }
+  html.lenis { scroll-behavior:auto; }
+  html { scroll-behavior:smooth;-webkit-text-size-adjust:100%; background:var(--ground); scrollbar-color:#3a403e var(--ground); }
+  body { background:var(--ground); color:var(--ink); font-family:"Schibsted Grotesk",system-ui,sans-serif; font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased; overflow-x:clip; -webkit-tap-highlight-color:transparent; position:relative; }
+  /* film grain over everything: the night photographed, not rendered */
+  body::after { content:""; position:fixed; inset:0; z-index:40; pointer-events:none; opacity:.07; mix-blend-mode:overlay;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* inner pages: the page's program colour lights the top of the page */
+  body[style*="--light"] main::before { content:""; position:absolute; inset:0 0 auto; height:min(80vh,760px); z-index:-1; pointer-events:none;
+    background:radial-gradient(50% 72% at 74% 46%, color-mix(in oklab, var(--light) 34%, transparent), transparent 70%); }
+  main { position:relative; isolation:isolate; }
+  ::selection { background:var(--gold); color:var(--black); }
   a { color:inherit; text-underline-offset:.22em; text-decoration-thickness:1px; }
   img { max-width:100%; }
   [hidden] { display:none !important; }
-  :focus-visible { outline:2px solid var(--gold); outline-offset:3px; border-radius:2px; }
+  :focus-visible { outline:2px solid var(--gold); outline-offset:3px; border-radius:4px; }
   .icon { flex:none; vertical-align:-.2em; }
   .num { font-variant-numeric:tabular-nums lining-nums; }
-  .skip { position:absolute; left:-999px; top:8px; background:var(--gold); color:#0B0B0C; padding:8px 12px; z-index:30; font-weight:700; }
+  .skip { position:absolute; left:-999px; top:8px; background:var(--ink); color:var(--black); padding:8px 12px; z-index:50; font-weight:700; }
   .skip:focus { left:8px; }
 
   /* type */
-  .display, h1 { font-variation-settings:var(--wide); font-weight:var(--display-weight); letter-spacing:-.035em; line-height:.92; text-transform:uppercase; text-wrap:balance; }
-  h1 { font-size:clamp(2.2rem,5vw,4.4rem); }
-  h2 { font-variation-settings:var(--wide); font-weight:800; font-size:clamp(1.7rem,3.4vw,2.75rem); line-height:1; letter-spacing:-.03em; text-transform:uppercase; text-wrap:balance; }
-  h3 { font-weight:700; font-size:1.2rem; line-height:1.25; letter-spacing:-.01em; }
+  /* display: one condensed face, uppercase, set big; data and labels: mono */
+  .display, h1, h2 { font-family:var(--display); text-transform:uppercase; font-weight:var(--display-weight); letter-spacing:-.005em; line-height:.86; text-wrap:balance; }
+  h1 { font-size:clamp(3.2rem,8vw,7.5rem); }
+  h2 { font-weight:800; font-size:clamp(2.4rem,5vw,4.6rem); line-height:.9; }
+  h3 { font-weight:800; font-size:1.2rem; line-height:1.25; letter-spacing:-.01em; }
   p { max-width:68ch; text-wrap:pretty; }
-  .lede { font-size:clamp(1.1rem,1.6vw,1.3rem); color:var(--mute); line-height:1.5; max-width:40em; }
+  .lede { font-size:clamp(1.1rem,1.5vw,1.25rem); color:var(--mute); line-height:1.55; max-width:40em; }
   .mute { color:var(--mute); }
+  /* drawing labels: the narrow face architects letter callouts in */
+  .label { font-family:var(--label); font-weight:500; font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); }
 
-  /* header + footer */
-  .site-head { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:28px; padding:14px var(--pad); background:rgba(11,11,12,.94); border-bottom:1px solid var(--rule); }
+  /* utility bar, header, footer */
+  .util { color:var(--mute); font-size:13.5px; padding:8px var(--pad); display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid var(--rule); font-family:var(--label); letter-spacing:.01em; }
+  .util a { color:var(--ink); }
+  .site-head { position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:28px; padding:12px var(--pad);
+    background:rgba(7,9,10,.62); -webkit-backdrop-filter:saturate(160%) blur(18px); backdrop-filter:saturate(160%) blur(18px); border-bottom:1px solid var(--rule); }
   /* how far through the page you are: a line that fills under the header as you scroll */
-  .site-head::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:var(--ink); transform:scaleX(0); transform-origin:left; }
+  .site-head::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:var(--light,var(--green)); transform:scaleX(0); transform-origin:left; }
   @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) {
     .site-head::after { animation:progress linear both; animation-timeline:scroll(root); }
     @keyframes progress { to { transform:scaleX(1); } } } }
-  .brand { display:flex; align-items:center; gap:10px; text-decoration:none; margin-right:auto; font-weight:600; letter-spacing:-.01em; }
-  .brand b { font-weight:800; }
-  .site-head nav { display:flex; gap:26px; }
-  .site-head nav a { text-decoration:none; color:var(--mute); font-weight:600; font-size:15px; padding:4px 0; border-bottom:1px solid transparent; transition:color .2s, border-color .2s; }
-  .site-head nav a:hover { color:var(--ink); }
-  .site-head nav a[aria-current] { color:var(--ink); border-color:var(--ink); }
-  @media (max-width:720px) {
-    .site-head { flex-wrap:wrap; row-gap:10px; padding-block:10px; }
+  .brand { display:flex; align-items:center; gap:12px; text-decoration:none; margin-right:auto; line-height:1.15; }
+  .brand img { width:40px; height:40px; padding:8px; background:var(--raise); border:1px solid var(--rule); border-radius:12px; }
+  .brand b { display:block; font-size:17px; font-weight:800; letter-spacing:-.01em; }
+  .brand small { font-family:var(--label); font-size:14px; color:var(--mute); font-weight:500; }
+  .site-head nav { display:flex; gap:28px; }
+  .site-head nav a { position:relative; text-decoration:none; font-weight:600; font-size:15.5px; padding:4px 0; color:var(--mute); transition:color .25s; }
+  .site-head nav a:hover, .site-head nav a[aria-current] { color:var(--ink); }
+  .site-head nav a::after { content:""; position:absolute; left:0; right:0; bottom:-4px; height:2px; border-radius:2px; background:var(--light,var(--green)); transform:scaleX(0); transition:transform .5s var(--ease); }
+  .site-head nav a:hover::after, .site-head nav a[aria-current]::after { transform:scaleX(1); }
+  @media (max-width:760px) {
+    .util .city { display:none; }
+    .util { font-size:11.5px; letter-spacing:0; }
+    .site-head { flex-wrap:wrap; gap:10px 12px; padding-block:10px; }
+    .brand { gap:8px; } .brand b { font-size:16px; }
+    .btn.join.small { padding:10px 12px; font-size:14px; }
     .site-head nav { order:3; width:100%; gap:0; justify-content:space-between; }
+    .brand small { display:none; }
   }
-  .site-foot { display:grid; grid-template-columns:1fr 1.6fr; gap:40px; max-width:var(--max); margin:120px auto 0; padding:40px var(--pad) 56px; border-top:1px solid var(--rule-strong); font-size:15px; color:var(--mute); }
-  .foot-title { display:flex; gap:16px; align-items:flex-start; }
+  .site-foot { display:grid; grid-template-columns:1fr 1.6fr; gap:40px; margin-top:clamp(72px,10vw,128px); padding:48px var(--pad) calc(56px + env(safe-area-inset-bottom)); border-top:1px solid var(--rule); font-size:15px; color:var(--mute); }
   .foot-title strong { color:var(--ink); }
   .credits { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
   .credits dt { color:var(--ink); font-weight:700; margin-bottom:8px; }
@@ -124,51 +159,59 @@ const ogImage = new URL(u(image), Astro.site).href;
   /* layout */
   .wrap { max-width:var(--max); margin:0 auto; padding-inline:var(--pad); }
   /* the stack: each .sheet sticks under the header and the next one lands on top of it, so the pile builds as you scroll */
-  .pile { list-style:none; padding:28px 0 0; --stick:88px; }
+  .pile { list-style:none; padding:28px 0 0; --stick:96px; }
   .pile > .layer { position:sticky; top:calc(var(--stick) + var(--i,0) * 12px); margin-bottom:clamp(40px,8vh,96px); }
-  .sheet { display:block; background:var(--sleeve); border:1px solid var(--rule); color:var(--ink); transition:background .3s;
-    box-shadow:0 30px 60px -20px rgba(0,0,0,.8), 0 2px 0 rgba(255,255,255,.04) inset; }
-  a.sheet { text-decoration:none; } a.sheet:hover { background:var(--raise); }
-  @media (max-width:640px) { .pile { --stick:112px; } }
+  /* a solid field of the program colour. Ink and ground swap so everything inside reads dark on colour */
+  .flood { --ink:#07090A; --black:#ECEAE4; --mute:#07090A; --rule:rgba(7,9,10,.24); --rule-strong:rgba(7,9,10,.5); background:var(--c); color:var(--ink); }
+  .flood :focus-visible { outline-color:var(--ink); }
+  .flood .btn.solid { background:var(--ink); color:var(--black); }
+  .sheet { display:block; border-radius:4px; transition:background .3s; box-shadow:0 30px 60px -30px rgba(0,0,0,.8); }
+  a.sheet { text-decoration:none; } a.sheet:hover { background:color-mix(in oklab, var(--c) 86%, white); }
+  @media (max-width:760px) { .pile { --stick:128px; } }
   @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
     .sheet { animation:land linear both; animation-timeline:view(); animation-range:entry 0% entry 80%; }
-    @keyframes land { from { transform:translateY(60px) rotate(1.5deg) scale(.96); opacity:.3; } }
+    @keyframes land { from { transform:translateY(60px) scale(.96); } }
   } }
-  .section { max-width:var(--max); margin:0 auto; padding:clamp(72px,10vw,128px) var(--pad) 0; }
+  .section { max-width:var(--max); margin:0 auto; padding:clamp(72px,9vw,120px) var(--pad) 0; }
   .side-head { display:flex; justify-content:space-between; align-items:end; gap:16px 32px; flex-wrap:wrap; padding-bottom:20px; border-bottom:1px solid var(--rule-strong); position:relative; }
-  .side-head .meta { display:flex; align-items:center; gap:10px; color:var(--mute); font-size:14px; font-weight:600; }
+  /* one floor of the logo marks each section: the slab shape, lit in the page's colour */
+  .side-head h2::before { content:""; display:block; width:44px; height:11px; margin-bottom:18px; border-radius:6px 6px 0 6px; background:var(--c,var(--light,var(--green))); }
+  /* the slab marker belongs to the home page */
+  body[style*="--light"] .side-head h2::before { display:none; }
+  .side-head .meta { display:flex; align-items:center; gap:10px; color:var(--mute); font-family:var(--label); font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; }
   .dot { width:10px; height:10px; border-radius:50%; background:var(--c,var(--green)); flex:none; }
 
   /* buttons */
   .btn { display:inline-flex; align-items:center; gap:10px; padding:14px 22px; font:inherit; font-weight:700; font-size:15px; line-height:1; text-decoration:none; color:var(--ink); cursor:pointer; white-space:nowrap;
-    background:transparent; border:1px solid var(--rule-strong); border-radius:999px; transition:background .25s var(--ease), color .25s, border-color .25s, transform .25s var(--ease); }
-  .btn:hover { border-color:var(--ink); }
+    background:transparent; border:0; box-shadow:inset 0 0 0 1px var(--rule-strong); border-radius:2px; transition:background .25s, color .25s, transform .45s var(--spring), box-shadow .3s; }
+  .btn:hover { background:var(--ink); color:var(--black); box-shadow:inset 0 0 0 1px var(--ink); }
   .btn .icon { transition:transform .3s var(--ease); }
   .btn:hover .icon { transform:translateX(3px); }
-  .btn.solid { background:var(--ink); color:#0B0B0C; border-color:var(--ink); }
-  .btn.solid:hover { background:#fff; border-color:#fff; }
-  .btn.small { padding:10px 16px; font-size:14px; }
-  .btn:active { transform:scale(.98); }
+  .btn.solid, .btn.join { background:var(--green); color:var(--black); box-shadow:0 12px 28px -14px rgba(0,0,0,.7); }
+  .btn.solid:hover, .btn.join:hover { background:#1fb85b; transform:translateY(-2px); }
+  .btn.small { padding:11px 18px; font-size:15px; }
+  .btn:active { transform:scale(.95); }
   .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
 
-  /* tracklist: the site's one list form */
+  /* event list: the site's one list form */
   .tracklist { list-style:none; padding:0; }
   .track a { display:grid; grid-template-columns:2.5ch 64px minmax(0,1fr) auto 24px; gap:20px; align-items:center; padding:16px 4px; border-bottom:1px solid var(--rule); text-decoration:none; position:relative; isolation:isolate; }
-  /* hover: the row fills left to right like a playing track */
-  .track a::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--raise); transform:scaleX(0); transform-origin:left; transition:transform .5s var(--ease); }
-  .track a:hover::before, .track a:focus-visible::before { transform:scaleX(1); }
-  .track .no { color:var(--mute); font-weight:600; font-size:14px; }
-  .track .thumb { width:64px; height:64px; object-fit:cover; object-position:top; display:block; background:var(--sleeve); transition:transform .5s var(--ease), filter .5s; }
+  .track a::before { content:""; position:absolute; inset:0 -10px; z-index:-1; background:var(--raise); border-radius:14px; opacity:0; transform:scale(.97); transition:opacity .3s, transform .5s var(--ease); }
+  .track a:hover::before, .track a:focus-visible::before { opacity:1; transform:none; }
+  .track .no { color:var(--mute); font-family:var(--label); font-size:13px; }
+  .track .thumb { width:64px; height:64px; object-fit:cover; object-position:top; display:block; background:var(--raise); transition:transform .5s var(--ease); }
   /* the thumb zooms inside a fixed frame so the row never shifts */
-  .track .thumb-frame { display:block; overflow:hidden; }
-  .track a:hover .thumb { transform:scale(1.12) rotate(-2deg); }
-  .track strong { display:block; font-weight:700; font-size:1.15rem; line-height:1.25; }
-  .track .sub { display:block; color:var(--mute); font-size:14px; margin-top:2px; }
-  .track .when { text-align:right; font-weight:700; }
+  .track .thumb-frame { display:block; overflow:hidden; border-radius:12px; }
+  .track a:hover .thumb { transform:scale(1.1); }
+  /* lineup: names set big and dim; the row you point at (or the first, at rest) comes up to full ink */
+  .track strong { display:block; font-family:var(--display); text-transform:uppercase; font-weight:800; font-size:clamp(1.7rem,3.2vw,2.8rem); line-height:.92; color:var(--mute); transition:color .3s; }
+  .track a:hover strong, .track a:focus-visible strong, .tracklist:not(:hover) .track:first-child strong { color:var(--ink); }
+  .track .sub { display:block; color:var(--mute); font-family:var(--label); font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; margin-top:6px; }
+  .track .when { text-align:right; font-family:var(--label); font-size:14px; text-transform:uppercase; }
   .track .go { color:var(--mute); transition:transform .3s var(--ease), color .2s; }
   .track a:hover .go { transform:translateX(4px); color:var(--ink); }
   .track.past { opacity:.72; }
-  .track.live .no { color:var(--gold); }
+  .track.live .no { color:var(--green); }
   @media (max-width:640px) {
     .track a { grid-template-columns:52px minmax(0,1fr) auto; gap:14px; }
     .track .no, .track .go { display:none; }
@@ -177,26 +220,31 @@ const ogImage = new URL(u(image), Astro.site).href;
 
   /* chips */
   .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { font:inherit; font-size:14px; font-weight:600; color:var(--mute); background:transparent; border:1px solid var(--rule); border-radius:999px; padding:8px 14px; cursor:pointer; transition:all .2s; }
-  .chip:hover { color:var(--ink); border-color:var(--rule-strong); }
-  .chip[aria-pressed="true"] { color:#0B0B0C; background:var(--ink); border-color:var(--ink); }
+  .chip { font:inherit; font-family:var(--label); font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); background:transparent; border:1px solid var(--rule-strong); border-radius:2px; padding:8px 14px; cursor:pointer; transition:all .2s; }
+  .chip:hover { color:var(--ink); border-color:var(--ink); }
+  .chip[aria-pressed="true"] { color:var(--black); background:var(--ink); border-color:var(--ink); }
 
   .empty { padding:28px 0; color:var(--mute); border-bottom:1px solid var(--rule); }
   .empty a { color:var(--ink); }
 
-  /* rows ease in as they scroll into view; content stays visible where scroll timelines are unsupported */
+  /* scroll reveal: .rv fades up out of a blur when it enters (script in this layout) */
+  .rv { opacity:0; transform:translateY(36px); filter:blur(6px); transition:opacity 1s var(--ease), transform 1.1s var(--ease), filter 1s var(--ease); transition-delay:calc(var(--d,0) * 90ms); }
+  .rv.in { opacity:1; transform:none; filter:none; }
+  /* rows rise as they scroll into view; content stays visible where scroll timelines are unsupported */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      /* rows wipe on left to right, the direction a track plays */
-      .rise, .tracklist .track { animation:wipe linear both; animation-timeline:view(); animation-range:entry 5% entry 70%; }
-      @keyframes wipe { from { opacity:.2; clip-path:inset(0 100% 0 0); } to { opacity:1; clip-path:inset(0); } }
-      /* each section's heading is set and its rule drawn as it arrives */
-      .side-head { border-bottom-color:transparent; }
-      .side-head::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:var(--rule-strong); transform-origin:left; animation:rule linear both; animation-timeline:view(); animation-range:entry 20% cover 35%; }
+      .rise, .tracklist .track { animation:rise linear both; animation-timeline:view(); animation-range:entry 5% entry 60%; }
+      @keyframes rise { from { opacity:0; transform:translateY(28px); } }
       .side-head h2 { animation:set linear both; animation-timeline:view(); animation-range:entry 10% cover 30%; }
-      @keyframes rule { from { transform:scaleX(0); } }
-      @keyframes set { from { clip-path:inset(0 0 100% 0); transform:translateY(.4em); } to { clip-path:inset(-10% 0 -10% 0); transform:none; } }
+      @keyframes set { from { clip-path:inset(0 0 100% 0); transform:translateY(.4em); } to { clip-path:inset(-40% -10% -10% -10%); transform:none; } }
     }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .track a:hover .thumb { transform:none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto; } .rv { transform:none; filter:none; transition:opacity .2s; transition-delay:0s; }
+    .track a:hover .thumb, .track a::before { transform:none; } .btn, .btn:active, .btn:hover { transform:none; }
+    ::view-transition-group(*) { animation:none !important; }
+    ::view-transition-old(*) { animation:fade .15s ease-in reverse both !important; }
+    ::view-transition-new(*) { animation:fade .15s ease-out both !important; }
+    @keyframes fade { from { opacity:0; } }
+  }
 </style>
