@@ -1,13 +1,13 @@
 # ColorStack UofA website
 
-Astro static site, deployed to GitHub Pages. Events and opportunities come from a Google Sheet, so execs never touch code.
+Astro site, hosted on Vercel at https://colorstack-uofa.vercel.app. Events and opportunities come from a Google Sheet, so execs never touch code.
 
 ## For execs: adding an event
 
 1. Open the chapter's Google Sheet → **Events** tab → add a row.
 2. Fill in at least **Event Name** and **Date and Time** (`2026-12-04 18:00`, Edmonton time).
 3. Tick **Published** when it's ready to go public. Unticked rows never appear.
-4. It shows up on the site within an hour. Can't wait? GitHub → **Actions** → **Deploy site** → **Run workflow**.
+4. It shows up on the site by itself, usually within about 5 minutes (Google takes a few minutes to publish the edit). If you still see the old page, refresh once more.
 
 Past events move to "Past events" by themselves. Expired opportunities disappear by themselves.
 
@@ -35,13 +35,10 @@ Deadline is `YYYY-MM-DD` (blank = rolling). Anything within 14 days gets a "Clos
 ## One-time setup (web dev)
 
 1. **Sheet:** create it with the two tabs above (import `src/data/events.csv` and `src/data/opportunities.csv` to start). Then *File → Share → Publish to web*, pick each tab, format **CSV**, and copy the two links.
-2. **Repo:** push this folder to GitHub. In *Settings → Pages*, set Source to **GitHub Actions**.
-3. **Variables:** *Settings → Secrets and variables → Actions → Variables*, add `EVENTS_CSV_URL` and `OPPORTUNITIES_CSV_URL`.
-4. Run the **Deploy site** workflow once.
+2. **Variables:** in the Vercel project's *Settings → Environment Variables*, set `EVENTS_CSV_URL` and `OPPORTUNITIES_CSV_URL` to those links, and `SITE_URL` to the site's address.
+3. **Deploy:** run `vercel deploy --prod` from this folder. Only code changes and new images in `public/img/` need this; sheet edits don't.
 
-Without those variables the site builds from the seed CSVs in `src/data/`. If a sheet *is* configured but can't be fetched, the build fails on purpose and the last good version stays live.
-
-GitHub pauses scheduled workflows after 60 days with no commits. If edits stop appearing, re-enable the workflow under *Actions*.
+Locally, without those variables, the site uses the seed CSVs in `src/data/`. If the sheet can't be fetched, Vercel keeps serving the last good page.
 
 ## Develop
 

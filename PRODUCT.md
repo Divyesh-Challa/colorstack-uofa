@@ -19,7 +19,7 @@ The official website of ColorStack UofA, the University of Alberta student chapt
 The UofA chapter of ColorStack, a national network (13,000+ members, 1,000+ schools, per colorstack.org) working to increase the number of Black and Latinx computing graduates who start rewarding tech careers. Local programs: LeetNite (tiered interview-prep nights), Resource Lending (LeetCode Premium and similar), Build and Pitch.
 
 ## Operating Context
-Execs are non-technical and rotate yearly. They update events and opportunities in a Google Sheet; the Astro site rebuilds hourly on GitHub Pages. Home room: CAB 273. Edmonton time zone.
+Execs are non-technical and rotate yearly. They update events and opportunities in a Google Sheet; the Astro site on Vercel picks up edits within minutes. Home room: CAB 273. Edmonton time zone.
 
 ## Capabilities and Constraints
 - Content from a published Google Sheet (Events, Opportunities tabs); see README. Unpublished rows and Raw Notes never render.

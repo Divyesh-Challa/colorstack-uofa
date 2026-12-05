@@ -27,7 +27,7 @@ const { event: e, n } = Astro.props;
 </style>
 
 <script>
-  // The site rebuilds hourly, so "happening now" and "in 3 days" are worked out in the browser.
+  // Pages are cached, so "happening now" and "in 3 days" are worked out in the browser.
   const rtf = new Intl.RelativeTimeFormat('en-CA', { numeric: 'auto' });
   function update() {
     const now = Date.now();

@@ -1,4 +1,4 @@
-/** Prefix a site path with the deploy base (GitHub Pages serves the site under /<repo>/). External URLs pass through. */
+/** Prefix a site path with the deploy base. External URLs pass through. */
 export const u = (p = '') => (/^https?:/.test(p) ? p : import.meta.env.BASE_URL.replace(/\/?$/, '/') + p.replace(/^\//, ''));
 
 export const fmtDate = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleString('en-CA', { timeZone: 'America/Edmonton', ...opts });

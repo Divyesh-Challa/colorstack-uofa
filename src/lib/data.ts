@@ -1,4 +1,4 @@
-// Loads events and opportunities at build time: from the published Google Sheet when
+// Loads events and opportunities on each render: from the published Google Sheet when
 // EVENTS_CSV_URL / OPPORTUNITIES_CSV_URL are set, otherwise from the seed CSVs in src/data.
 import { readFile } from 'node:fs/promises';
 
@@ -121,9 +121,8 @@ export function toOpportunities(rows: Record<string, string>[], now = new Date()
 
 async function load(envKey: string, seed: string): Promise<Record<string, string>[]> {
   const url = process.env[envKey];
-  // cwd, not import.meta.url: the bundled build runs from dist/.prerender
   if (!url) return parseCsv(await readFile(`${process.cwd()}/src/data/${seed}`, 'utf8'));
-  // A configured sheet that fails should fail the build, so the last good deploy stays live.
+  // A configured sheet that fails should fail the render, so Vercel keeps serving the last good page.
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${envKey}: ${res.status} fetching sheet`);
   const text = await res.text();
@@ -131,12 +130,9 @@ async function load(envKey: string, seed: string): Promise<Record<string, string
   return parseCsv(text);
 }
 
-let cache: Promise<{ events: Event[]; opportunities: Opportunity[] }> | undefined;
-export function getData() {
-  return (cache ??= (async () => ({
-    events: toEvents(await load('EVENTS_CSV_URL', 'events.csv')),
-    opportunities: toOpportunities(await load('OPPORTUNITIES_CSV_URL', 'opportunities.csv')),
-  }))());
+export async function getData() {
+  const [events, opportunities] = await Promise.all([load('EVENTS_CSV_URL', 'events.csv'), load('OPPORTUNITIES_CSV_URL', 'opportunities.csv')]);
+  return { events: toEvents(events), opportunities: toOpportunities(opportunities) };
 }
 
 const icsText = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');

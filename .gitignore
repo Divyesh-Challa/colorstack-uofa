@@ -26,3 +26,5 @@ pnpm-debug.log*
 # impeccable hook cache
 .impeccable/hook.cache.json
 .impeccable/review/
+.vercel
+.env*

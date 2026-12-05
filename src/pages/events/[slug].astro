@@ -1,14 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import { getData, floorOf, DISCORD, type Event } from '../../lib/data';
+import { getData, floorOf, DISCORD } from '../../lib/data';
 import { u, when, fmtDate } from '../../lib/url';
 
-export async function getStaticPaths() {
-  const { events } = await getData();
-  return events.map(event => ({ params: { slug: event.slug }, props: { event } }));
-}
-const { event: e } = Astro.props as { event: Event };
+const e = (await getData()).events.find(e => e.slug === Astro.params.slug);
+if (!e) return new Response(null, { status: 404 });
 const paras = (e.details || e.summary).split(/\n\s*\n/).filter(Boolean);
 const gcal = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
   action: 'TEMPLATE', text: e.name, location: e.location, details: `${e.summary}\n\n${e.link || new URL(u(`events/${e.slug}/`), Astro.site).href}`,
