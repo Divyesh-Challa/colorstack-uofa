@@ -5,7 +5,8 @@
 // 2. Run setUp once and allow the permissions it asks for. The links are printed in the log.
 // 3. In the new sheet: File > Share > Publish to web, choose the "Public" tab (NOT "Entire document",
 //    which would publish names and emails), format CSV. Copy that link.
-// 4. In Vercel, set CLASS_FORM_URL to the form link and CLASS_RESOURCES_CSV_URL to the CSV link, then redeploy.
+// 4. On GitHub, under Settings > Secrets and variables > Actions > Variables, set CLASS_FORM_URL to the form
+//    link and CLASS_RESOURCES_CSV_URL to the CSV link. The next build picks them up.
 
 function setUp() {
   const form = FormApp.create('Class Stack: share a resource')

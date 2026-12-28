@@ -1,4 +1,4 @@
-// Loads site content on each render: from the published Google Sheet tabs when their *_CSV_URL
+// Loads site content on each build: from the published Google Sheet tabs when their *_CSV_URL
 // variables are set, otherwise from the seed CSVs in src/data.
 import { readFile } from 'node:fs/promises';
 
@@ -162,7 +162,7 @@ export function toCourses(rows: Record<string, string>[]): [string, ClassResourc
 async function load(envKey: string, seed: string): Promise<Record<string, string>[]> {
   const url = process.env[envKey];
   if (!url) return parseCsv(await readFile(`${process.cwd()}/src/data/${seed}`, 'utf8'));
-  // A configured sheet that fails should fail the render, so Vercel keeps serving the last good page.
+  // A configured sheet that fails should fail the build, so the last good site stays up.
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${envKey}: ${res.status} fetching sheet`);
   const text = await res.text();
@@ -175,11 +175,11 @@ export async function getData() {
   return { events: toEvents(events), opportunities: toOpportunities(opportunities) };
 }
 
-// Kept apart from getData so a problem with one of these tabs only affects its own page.
+// Kept apart from getData because only their own pages need them.
 export const getPrepLinks = async () => toPrepLinks(await load('PREP_LINKS_CSV_URL', 'prep-links.csv'));
 export const getCourses = async () => toCourses(await load('CLASS_RESOURCES_CSV_URL', 'class-resources.csv'));
 
-// Optional links, set in Vercel; what they belong to stays hidden until they are.
+// Optional links, set as repository variables on GitHub; what they belong to stays hidden until they are.
 export const partnershipPackage = () => safeUrl(process.env.PARTNERSHIP_PACKAGE_URL);
 export const classForm = () => safeUrl(process.env.CLASS_FORM_URL);
 /** The Class Stack joins the menu once its sheet is connected. */

@@ -19,13 +19,13 @@ The official website of ColorStack UofA, the University of Alberta student chapt
 The UofA chapter of ColorStack, a national network (13,000+ members, 1,000+ schools, per colorstack.org) working to increase the number of Black and Latinx computing graduates who start rewarding tech careers. Local programs: LeetNite (tiered interview-prep nights), workshops and build nights, Resource Lending (LeetCode Premium and similar), Class Stack (shared class resources).
 
 ## Operating Context
-Execs are non-technical and rotate yearly. They update events, opportunities and prep links in a Google Sheet, and approve class resources in a second, private one; the Astro site on Vercel picks up edits within minutes. Rooms change, so a room belongs to an event and never to general copy. New events are announced on Instagram first; Discord is for chat, study groups and opportunities. Edmonton time zone.
+Execs are non-technical and rotate yearly. They update events, opportunities and prep links in a Google Sheet, and approve class resources in a second, private one; the Astro site on GitHub Pages rebuilds about every 15 minutes to pick up edits. Rooms change, so a room belongs to an event and never to general copy. New events are announced on Instagram first; Discord is for chat, study groups and opportunities. Edmonton time zone.
 
 ## Capabilities and Constraints
 - Content from a published Google Sheet (Events, Opportunities, Prep Links tabs); see README. Unpublished rows and Raw Notes never render.
 - Class Stack submissions: Google Form into a private sheet, exec approval, then a public tab without names or emails.
 - Pages: Home, Events (+ past events by season, per-event pages, .ics downloads, subscribable feed), Class Stack, Resources & Opportunities, Get Involved (FAQ), 404.
-- Rendered on Vercel and cached for 60 s. No database, no logins. Helpful-vote counter uses the free Abacus API.
+- Static build on GitHub Pages. No server, no database, no logins. Helpful-vote counter uses the free Abacus API.
 - Links: Discord https://discord.gg/kuAVAyB6N7 · Instagram @colorstackuofa · colorstackuofachapter@gmail.com · interest form, lending form, Linktree.
 
 ## Brand Commitments
