@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, parseLocal, toEvents, toOpportunities, toIcs } from './data.ts';
+import { parseCsv, parseLocal, toEvents, toOpportunities, toIcs, bySeason, toPrepLinks, toCourses } from './data.ts';
 
 test('csv handles quotes, commas, newlines and CRLF', () => {
   const rows = parseCsv('A,B\r\n"x, ""y""","line1\nline2"\r\n,\r\nlast,1');
@@ -48,4 +48,22 @@ test('ics escapes text and folds long lines', () => {
   assert.match(ics, /SUMMARY:A\\, B\\; C\r\n/);
   assert.match(ics, new RegExp(`DTSTART:${e.start.toISOString().replace(/[-:]|\.\d+/g, '')}\r\n`));
   for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
+});
+
+test('seasons run September to August in Edmonton time, newest first', () => {
+  const row = (name: string, date: string) => ({ 'Event Name': name, 'Date and Time': date, Published: 'TRUE' });
+  const ev = toEvents([row('Aug 31 night', '2026-08-31 20:00'), row('Sep 1', '2026-09-01 18:00'), row('Jan', '2027-01-10 18:00'), row('Soon', '2027-03-01 18:00')], new Date('2027-02-01T00:00:00Z'));
+  assert.deepEqual(bySeason(ev).map(([s, l]) => [s, l.map(e => e.name)]), [['2026–27', ['Jan', 'Sep 1']], ['2025–26', ['Aug 31 night']]]);
+});
+
+test('prep links: site paths and https only, unknown step falls back to Practice', () => {
+  const row = (Title: string, Link: string, Step = 'interview day', Published = 'TRUE') => ({ Title, Link, Step, Published });
+  const p = toPrepLinks([row('A', '/events/'), row('B', 'https://b.test', 'Typo'), row('C', '//evil.test'), row('D', 'javascript:alert(1)'), row('E', 'https://e.test', '', 'FALSE')]);
+  assert.deepEqual(p.map(x => [x.title, x.step]), [['A', 'Interview day'], ['B', 'Practice']]);
+});
+
+test('class resources: only approved https rows, course codes merged', () => {
+  const row = (Course: string, Title: string, Approved?: string, Link = 'https://a.test') => ({ Course, Title, Link, ...(Approved === undefined ? {} : { Approved }) });
+  const c = toCourses([row('cmput201', 'A', 'TRUE'), row('CMPUT-201', 'B', 'TRUE'), row('int d 100', 'C', 'TRUE'), row('CMPUT 174', 'Pending', 'FALSE'), row('CMPUT 174', 'No column'), row('CMPUT 174', 'Bad link', 'TRUE', 'javascript:alert(1)')]);
+  assert.deepEqual(c.map(([k, l]) => [k, l.map(r => r.title)]), [['CMPUT 201', ['A', 'B']], ['INT D 100', ['C']]]);
 });

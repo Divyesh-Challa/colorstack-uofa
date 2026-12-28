@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { DISCORD } from '../lib/data';
+import { partnershipPackage, DISCORD, INSTAGRAM } from '../lib/data';
 import { u } from '../lib/url';
 
 const PARTNER = 'mailto:colorstackuofachapter@gmail.com?subject=' + encodeURIComponent('Partnering with ColorStack UofA');
+const pkg = partnershipPackage();
 const ways = [
-  { title: 'Join the Discord', text: 'Where events, opportunities and study groups get posted first. Say hi in the intro channel.', href: DISCORD, c: 'teal' },
-  { title: 'Come to an event', text: "No sign-up needed for most events. Bring a friend, especially if it's your first time.", href: u('events/'), c: 'green' },
+  { title: 'Join the Discord', text: 'Talk with other members, find a study group and trade opportunities. Say hi in the intro channel.', href: DISCORD, c: 'teal' },
+  { title: 'Come to an event', text: "Dates and rooms go up on Instagram. Bring a friend, especially if it's your first time.", href: u('events/'), c: 'green' },
   { title: 'Help run the chapter', text: 'Plan events, design posters, run LeetNites or manage socials. Tell us what you want to help with.', href: 'https://forms.gle/wV6T9eg2CgfzxZFo6', c: 'gold' },
 ];
 const faq = [
@@ -52,7 +53,7 @@ const faq = [
         <div><dt>Fund a program</dt><dd>Food for a night, or seats in Resource Lending.</dd></div>
         <div><dt>Share roles</dt><dd>Internship and new-grad postings go straight to members.</dd></div>
       </dl>
-      <div class="actions"><a class="btn solid" href={PARTNER}>Email the exec team <Icon name="mail" /></a></div>
+      <div class="actions"><a class="btn solid" href={PARTNER}>Email the exec team <Icon name="mail" /></a>{pkg && <a class="btn" href={pkg} target="_blank" rel="noopener">View partnership package <Icon name="out" /></a>}</div>
     </div>
   </section></div>
 
@@ -61,7 +62,7 @@ const faq = [
     <div class="faq">
       {faq.map(([q, a]) => <details><summary>{q}<Icon name="plus" /></summary><p class="mute">{a}</p></details>)}
     </div>
-    <p class="contact mute">Still have a question? Email <a href="mailto:colorstackuofachapter@gmail.com">colorstackuofachapter@gmail.com</a> or message us on <a href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">Instagram</a>.</p>
+    <p class="contact mute">Still have a question? Email <a href="mailto:colorstackuofachapter@gmail.com">colorstackuofachapter@gmail.com</a> or message us on <a href={INSTAGRAM} target="_blank" rel="noopener">Instagram</a>.</p>
   </section>
 </Base>
 

@@ -1,0 +1,65 @@
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '3/15 * * * *' # about every 15 minutes: picks up Google Sheet edits
+  workflow_dispatch: # "Run workflow" button: publish sheet edits right now
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          EVENTS_CSV_URL: ${{ vars.EVENTS_CSV_URL }}
+          OPPORTUNITIES_CSV_URL: ${{ vars.OPPORTUNITIES_CSV_URL }}
+          PREP_LINKS_CSV_URL: ${{ vars.PREP_LINKS_CSV_URL }}
+          CLASS_RESOURCES_CSV_URL: ${{ vars.CLASS_RESOURCES_CSV_URL }}
+          CLASS_FORM_URL: ${{ vars.CLASS_FORM_URL }}
+          PARTNERSHIP_PACKAGE_URL: ${{ vars.PARTNERSHIP_PACKAGE_URL }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # GitHub turns off scheduled workflows after 60 days without a commit; re-enabling resets that clock
+  keep-schedule:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

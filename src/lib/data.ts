@@ -1,11 +1,12 @@
-// Loads events and opportunities on each render: from the published Google Sheet when
-// EVENTS_CSV_URL / OPPORTUNITIES_CSV_URL are set, otherwise from the seed CSVs in src/data.
+// Loads site content on each build: from the published Google Sheet tabs when their *_CSV_URL
+// variables are set, otherwise from the seed CSVs in src/data.
 import { readFile } from 'node:fs/promises';
 
 export const TZ = 'America/Edmonton';
 export const DISCORD = 'https://discord.gg/kuAVAyB6N7';
+export const INSTAGRAM = 'https://www.instagram.com/colorstackuofa/';
 
-/** The home-page floor each event type belongs to, as its colour. Types not listed count as Community. */
+/** The accent colour of each event type. Types not listed are green. */
 const FLOOR: Record<string, 'teal' | 'gold'> = { 'Coding Session': 'teal', Career: 'teal', Workshop: 'gold', Competition: 'gold' };
 export const floorOf = (type: string) => FLOOR[type] ?? 'green';
 
@@ -13,6 +14,8 @@ export type Event = {
   slug: string; name: string; start: Date; end: Date; type: string; location: string;
   summary: string; details: string; link: string; image: string; past: boolean;
 };
+export type PrepLink = { id: string; title: string; by: string; step: string; text: string; href: string };
+export type ClassResource = { course: string; title: string; type: string; text: string; link: string };
 export type Opportunity = {
   title: string; org: string; type: string; deadline: Date | null; location: string;
   who: string; link: string; closingSoon: boolean;
@@ -119,10 +122,47 @@ export function toOpportunities(rows: Record<string, string>[], now = new Date()
     .sort((a, b) => (+(a.deadline ?? Infinity)) - (+(b.deadline ?? Infinity)));
 }
 
+/** Past events, newest first, grouped by academic year (September to August, Edmonton time): "2026–27". */
+export function bySeason(events: Event[]): [string, Event[]][] {
+  const seasons = new Map<string, Event[]>();
+  for (const e of events.filter(e => e.past).sort((a, b) => +b.start - +a.start)) {
+    const [y, m] = e.start.toLocaleDateString('en-CA', { timeZone: TZ }).split('-').map(Number);
+    const first = m >= 9 ? y : y - 1;
+    const key = `${first}–${String(first + 1).slice(2)}`;
+    seasons.set(key, [...(seasons.get(key) ?? []), e]);
+  }
+  return [...seasons];
+}
+
+export const PREP_STEPS = ['Foundations', 'Practice', 'Interview day'];
+export function toPrepLinks(rows: Record<string, string>[]): PrepLink[] {
+  return rows.filter(r => r['Title'] && yes(r['Published'])).map(r => ({
+    id: slugify(r['Title']), title: r['Title'], by: r['By'] ?? '', text: r['Description'] ?? '',
+    step: PREP_STEPS.find(s => s.toLowerCase() === r['Step']?.toLowerCase()) ?? 'Practice',
+    // a page on this site is written as a path, such as /events/
+    href: /^\/(?!\/)[\w/#-]*$/.test(r['Link'] ?? '') ? r['Link'] : safeUrl(r['Link']),
+  })).filter(r => r.href);
+}
+
+/** "cmput201" and "CMPUT-201" both become "CMPUT 201", so one course never gets two spines. */
+export const courseCode = (s: string) => s.trim().toUpperCase().replace(/\s+/g, ' ').replace(/^([A-Z][A-Z ]*?)[ -]*(\d{3}[A-Z]?)$/, '$1 $2');
+
+/** Submissions come from the public, so a row shows only when an exec has ticked Approved. */
+export function toCourses(rows: Record<string, string>[]): [string, ClassResource[]][] {
+  const courses = new Map<string, ClassResource[]>();
+  for (const r of rows) {
+    const link = safeUrl(r['Link']);
+    if (!yes(r['Approved']) || !r['Course'] || !r['Title'] || !link) continue;
+    const course = courseCode(r['Course']);
+    courses.set(course, [...(courses.get(course) ?? []), { course, title: r['Title'], type: r['Type'] || 'Other', text: r['Description'] ?? '', link }]);
+  }
+  return [...courses].sort(([a], [b]) => a.localeCompare(b));
+}
+
 async function load(envKey: string, seed: string): Promise<Record<string, string>[]> {
   const url = process.env[envKey];
   if (!url) return parseCsv(await readFile(`${process.cwd()}/src/data/${seed}`, 'utf8'));
-  // A configured sheet that fails should fail the render, so Vercel keeps serving the last good page.
+  // A configured sheet that fails should fail the build, so the last good site stays up.
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${envKey}: ${res.status} fetching sheet`);
   const text = await res.text();
@@ -134,6 +174,16 @@ export async function getData() {
   const [events, opportunities] = await Promise.all([load('EVENTS_CSV_URL', 'events.csv'), load('OPPORTUNITIES_CSV_URL', 'opportunities.csv')]);
   return { events: toEvents(events), opportunities: toOpportunities(opportunities) };
 }
+
+// Kept apart from getData because only their own pages need them.
+export const getPrepLinks = async () => toPrepLinks(await load('PREP_LINKS_CSV_URL', 'prep-links.csv'));
+export const getCourses = async () => toCourses(await load('CLASS_RESOURCES_CSV_URL', 'class-resources.csv'));
+
+// Optional links, set as repository variables on GitHub; what they belong to stays hidden until they are.
+export const partnershipPackage = () => safeUrl(process.env.PARTNERSHIP_PACKAGE_URL);
+export const classForm = () => safeUrl(process.env.CLASS_FORM_URL);
+/** The Class Stack joins the menu once its sheet is connected. */
+export const classStackOpen = () => !!process.env.CLASS_RESOURCES_CSV_URL;
 
 const icsText = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 const icsDate = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
