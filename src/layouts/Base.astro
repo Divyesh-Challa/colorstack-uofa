@@ -1,12 +1,12 @@
 ---
 import { u } from '../lib/url';
-import { DISCORD } from '../lib/data';
+import { classStackOpen, DISCORD, INSTAGRAM } from '../lib/data';
 // light: the program colour that lights this page (teal, green or gold), as in the home page's floors
 interface Props { title?: string; description?: string; image?: string; light?: 'teal' | 'green' | 'gold' }
 const { title, description = 'Community, career prep and events for Black, Latinx and underrepresented students in computing at the University of Alberta.', image = 'og-image.png', light } = Astro.props;
 const full = title ? `${title} · ColorStack UofA` : 'ColorStack UofA';
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
-const nav = [['events/', 'Events'], ['stack/', 'The Stack'], ['resources/', 'Resources'], ['get-involved/', 'Get involved']];
+const nav = [['events/', 'Events'], ...(classStackOpen() ? [['stack/', 'Class Stack']] : []), ['resources/', 'Resources'], ['get-involved/', 'Get involved']];
 const ogImage = new URL(u(image), Astro.site).href;
 ---
 <!doctype html>
@@ -46,8 +46,8 @@ const ogImage = new URL(u(image), Astro.site).href;
       <p><strong>ColorStack UofA</strong><br />ColorStack Student Chapter, University of Alberta, Edmonton. A chapter of the national <a href="https://www.colorstack.org" target="_blank" rel="noopener">ColorStack</a> network.</p>
     </div>
     <dl class="credits">
-      <div><dt>Community</dt><dd><a href={DISCORD} target="_blank" rel="noopener">Discord</a></dd><dd><a href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">Instagram</a></dd><dd><a href="https://linktr.ee/colorstackuofa" target="_blank" rel="noopener">Linktree</a></dd></div>
-      <div><dt>Site</dt><dd><a href={u('events/')}>Events</a></dd><dd><a href={u('stack/')}>The Stack</a></dd><dd><a href={u('resources/')}>Resources</a></dd><dd><a href={u('get-involved/')}>Get involved</a></dd></div>
+      <div><dt>Community</dt><dd><a href={DISCORD} target="_blank" rel="noopener">Discord</a></dd><dd><a href={INSTAGRAM} target="_blank" rel="noopener">Instagram</a></dd><dd><a href="https://linktr.ee/colorstackuofa" target="_blank" rel="noopener">Linktree</a></dd></div>
+      <div><dt>Site</dt>{nav.map(([href, label]) => <dd><a href={u(href)}>{label}</a></dd>)}</div>
       <div><dt>Contact</dt><dd><a href="mailto:colorstackuofachapter@gmail.com">Email the exec team</a></dd><dd><a href={u('get-involved/#partner')}>Partner with us</a></dd><dd><a href={u('events.ics')}>Calendar feed</a></dd></div>
     </dl>
   </footer>

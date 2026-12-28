@@ -2,33 +2,31 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import TrackRow from '../components/TrackRow.astro';
-import { getData, DISCORD } from '../lib/data';
+import { getData, partnershipPackage, DISCORD, INSTAGRAM } from '../lib/data';
 import { u, fmtDate } from '../lib/url';
 
 const { events } = await getData();
 const upcoming = events.filter(e => !e.past);
 const next = upcoming[0];
 const list = upcoming.length ? upcoming.slice(0, 4) : events.filter(e => e.past).reverse().slice(0, 4);
-const said = 'Free for every faculty and experience level. Interview prep, project nights and career programming, mostly in person in CAB 273. Come once and bring a friend.';
+const said = 'Free for every faculty and experience level. Interview prep, project nights and career programming, in person at the University of Alberta. Come once and bring a friend.';
 const PARTNER = 'mailto:colorstackuofachapter@gmail.com?subject=' + encodeURIComponent('Partnering with ColorStack UofA');
+const pkg = partnershipPackage();
 
-// the logo's three bars, top to bottom; each is a floor of the chapter and a chapter of the scroll
+// the logo's three bars, top to bottom; each is a floor of the chapter and a chapter of the scroll. The 3D scene reads its photos from here too
 const floors = [
-  { title: 'LeetNite', step: 'Learn the patterns', c: 'teal', img: 'members', alt: 'Members working through problems at a LeetNite session in CAB 273',
-    text: 'Interview-prep nights where you work through real problems in beginner, intermediate and advanced groups. Free food.', href: u('events/'), cta: 'See the next LeetNite' },
-  { title: 'Community', step: 'Find your people', c: 'green', img: 'welcome', alt: 'Welcome to ColorStack poster: September 11, CAB 273',
-    text: 'Study nights, socials and welcome-back events with free food and games. Come to get work done or just to meet people.', href: u('events/'), cta: 'See what\'s on' },
-  { title: 'Build and Pitch', step: 'Build something real', c: 'gold', img: 'buildnight', alt: 'Build Night poster: build the ColorStack UofA website, November 20, CAB 273',
-    text: 'Team up on a real problem with mentor support, then pitch your solution to judges. This website started at Build Night.', href: u('stack/'), cta: 'See past builds' },
+  { title: 'Events', step: 'Show up', c: 'teal', img: 'members', alt: 'Members working through problems together at a LeetNite session',
+    text: 'LeetNites for interview prep, workshops, build nights and socials. Beginners are welcome at all of them, and this website started at one.', href: u('events/'), cta: 'See all events' },
+  { title: 'Community', step: 'Find your people', c: 'green', img: 'stackedup', alt: 'Highlights from the Stacked Up summit: networking, community and new experiences',
+    text: 'Meet students who are figuring out the same classes, applications and interviews. Find a study group, trade opportunities or just talk.', href: DISCORD, cta: 'Say hi in the Discord' },
+  { title: 'Get involved', step: 'Help build it', c: 'gold', img: 'food', alt: 'One member handing another a box of pizza at a chapter event',
+    text: 'Students plan the events, design the posters and run the LeetNites. Companies and clubs sponsor nights, host workshops and share roles.', href: u('get-involved/'), cta: 'Help out or sponsor' },
 ];
 ---
 <Base>
   <section class="axo" aria-label="ColorStack UofA, floor by floor">
     <div class="stage" id="stage" aria-hidden="true">
       <img class="flat" src={u('logo.png')} alt="" width="600" height="600" />
-      <div class="tags">
-        {floors.map((f, i) => <span class="tag label" style={`--c:var(--${f.c})`} data-i={i}><b>{f.title}</b>{f.step}</span>)}
-      </div>
     </div>
 
     <div class="ch hero wrap" data-ch="0">
@@ -46,7 +44,7 @@ const floors = [
             <time class="num label" datetime={next.start.toISOString()}>{fmtDate(next.start, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}{next.location && ` · ${next.location}`}</time>
             <Icon name="arrow" />
           </a>
-        ) : <p class="next label">New events are announced in the <a href={DISCORD} target="_blank" rel="noopener">Discord</a> first.</p>}
+        ) : <p class="next label">New events are announced on <a href={INSTAGRAM} target="_blank" rel="noopener">Instagram</a> first.</p>}
       </div>
       <p class="cue label">Scroll to take the stack apart</p>
     </div>
@@ -68,10 +66,10 @@ const floors = [
     <div class="ch join wrap" data-ch="4">
       <div class="copy">
         <h2>Add yourself to the stack.</h2>
-        <p class="lede">Most of the chapter happens in person in CAB 273, and everything gets posted in the Discord first. Come once and bring a friend.</p>
+        <p class="lede">Follow us on Instagram to see what's next. Come once and bring a friend.</p>
         <div class="actions">
-          <a class="btn solid" href={DISCORD} target="_blank" rel="noopener">Join the Discord <Icon name="out" /></a>
-          <a class="btn" href={u('get-involved/')}>Other ways to get involved <Icon name="arrow" /></a>
+          <a class="btn solid" href={INSTAGRAM} target="_blank" rel="noopener">Follow us on Instagram <Icon name="out" /></a>
+          <a class="btn" href={DISCORD} target="_blank" rel="noopener">Join the Discord <Icon name="out" /></a>
         </div>
       </div>
     </div>
@@ -86,7 +84,7 @@ const floors = [
     <dl class="title-block">
       <div><dt class="label">Project</dt><dd>ColorStack UofA</dd></div>
       <div><dt class="label">Network</dt><dd>ColorStack, <span class="num">13,000+</span> members at <span class="num">1,000+</span> schools</dd></div>
-      <div><dt class="label">Site</dt><dd>CAB 273, North Campus, Edmonton</dd></div>
+      <div><dt class="label">Site</dt><dd>University of Alberta, Edmonton</dd></div>
       <div><dt class="label">Cost</dt><dd>Free, every faculty and experience level</dd></div>
     </dl>
   </section>
@@ -95,7 +93,7 @@ const floors = [
     <div class="side-head"><h2 id="events-h">{upcoming.length ? 'Coming up' : 'Recent events'}</h2><a class="meta more" href={u('events/')}>All events <Icon name="arrow" size={16} /></a></div>
     {list.length
       ? <ol class="tracklist">{list.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
-      : <p class="empty">New events are announced in the Discord first.</p>}
+      : <p class="empty">New events are announced on <a href={INSTAGRAM} target="_blank" rel="noopener">Instagram</a> first.</p>}
   </section>
 
   <section class="section" aria-labelledby="partner-h" style="--c:var(--gold)">
@@ -103,7 +101,7 @@ const floors = [
     <div class="partner">
       <div>
         <p class="statement">Meet students who show up to practise. We work with partners on events members actually use, not just logo placement.</p>
-        <div class="actions"><a class="btn solid" href={PARTNER}>Email the exec team <Icon name="mail" /></a></div>
+        <div class="actions"><a class="btn solid" href={PARTNER}>Email the exec team <Icon name="mail" /></a>{pkg && <a class="btn" href={pkg} target="_blank" rel="noopener">View partnership package <Icon name="out" /></a>}</div>
       </div>
       <dl class="ways">
         <div><dt>Host a LeetNite</dt><dd>Bring engineers to coach a session of interview practice.</dd></div>
@@ -129,20 +127,6 @@ const floors = [
   /* the flat logo stands in until WebGL draws, and stays when there is none */
   .flat { position:absolute; width:min(34vw,420px); right:12vw; top:50%; translate:0 -50%; transition:opacity .6s; }
   .stage.gl .flat { opacity:0; }
-  .tags { position:absolute; inset:0; pointer-events:none; }
-  .tag { position:absolute; left:0; top:0; display:none; gap:2px; flex-direction:column; padding-left:72px; white-space:nowrap; opacity:var(--o,0); line-height:1.2; }
-  .stage.gl .tag { display:flex; }
-  .tag b { color:var(--ink); font-family:var(--display); text-transform:uppercase; font-size:26px; font-weight:800; line-height:1; }
-  /* the leader line draws on as its floor is called out */
-  .tag::before { content:""; position:absolute; left:0; top:.65em; width:60px; height:1px; background:var(--c); transform:scaleX(var(--o,0)); transform-origin:left; }
-  .tag::after { content:""; position:absolute; left:-4px; top:calc(.65em - 4px); width:9px; height:9px; border-radius:50%; background:var(--c); }
-
-  /* no room beside the stack: the names sit on the floors themselves */
-  /* the second line only shows once a floor is over 70px tall */
-  .stage.inset .tag { padding:0; text-align:center; color:var(--black); font-size:clamp(0px,calc((var(--unit) - 70px) * 99),12.5px); }
-  .stage.inset .tag b { color:var(--black); font-size:clamp(14px,calc(var(--unit) * .42),30px); }
-  .stage.inset .tag::before, .stage.inset .tag::after { display:none; }
-
   .ch { position:relative; z-index:1; min-height:100svh; display:flex; align-items:center; }
   .copy { max-width:min(560px,44vw); }
   .hero { min-height:calc(100svh - 104px); padding-top:48px; padding-bottom:clamp(40px,7vh,80px); flex-direction:column; justify-content:flex-end; align-items:flex-start; }
@@ -230,7 +214,6 @@ const floors = [
   const stage = document.getElementById('stage')!;
   const axo = stage.parentElement!;
   const chapters = [...axo.querySelectorAll<HTMLElement>('.ch')];
-  const tags = [...stage.querySelectorAll<HTMLElement>('.tag')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer: THREE.WebGLRenderer | undefined;
   // reduced motion keeps the flat logo and the photos in the page; the scroll story is motion, so it does not run
@@ -262,9 +245,8 @@ const floors = [
       return g;
     };
     const colours = ['#54978B', '#18A04E', '#E0C21A'];
-    const photos = ['members', 'welcome', 'buildnight'];
+    const photos = [...axo.querySelectorAll<HTMLImageElement>('.ph img')].map(img => img.src);
     const corners = [[1, 1, 0, 0], [0, 1, 0, 1], [0, 0, 1, 1]];
-    const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     const loader = new THREE.TextureLoader();
 
     const PH = 4; // photo height, in slab heights
@@ -273,7 +255,7 @@ const floors = [
     const floors = colours.map((c, i) => {
       const mat = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.3, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true });
       const slab = new THREE.Mesh(bar(corners[i]), mat);
-      const tex = loader.load(`${base}img/${photos[i]}.jpg`, ({ image }) => { photo.geometry.scale(image.width / image.height, 1, 1); dirty = true; });
+      const tex = loader.load(photos[i], ({ image }) => { photo.geometry.scale(image.width / image.height, 1, 1); dirty = true; });
       tex.colorSpace = THREE.SRGBColorSpace;
       // the floor's room: the program's photo stands on the slab, and develops in when its floor is open
       const photo = new THREE.Mesh(new THREE.PlaneGeometry(PH, PH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, toneMapped: false }));
@@ -282,22 +264,21 @@ const floors = [
     });
 
     // keyframes, one per chapter: pitch between floors, slab depth, turn, which floor is centred, photo reveal, light
-    type K = { pitch: number; depth: number; rx: number; ry: number; focus: number; show: number[]; dim: number[]; light: string; tags: number[] };
+    type K = { pitch: number; depth: number; rx: number; ry: number; focus: number; show: number[]; dim: number[]; light: string };
     const white = '#ECEAE4';
     const keys: K[] = [
-      { pitch: 1.66, depth: 1, rx: 0.16, ry: -0.42, focus: 1, show: [0, 0, 0], dim: [1, 1, 1], light: colours[0], tags: [1, 1, 1] },
-      ...colours.map((c, i) => ({ pitch: 5.4, depth: 3.4, rx: 0.32, ry: -0.5, focus: i, show: [0, 1, 2].map(j => +(j === i)), dim: [0, 1, 2].map(j => (j === i ? 1 : 0.28)), light: c, tags: [0, 0, 0] })),
-      { pitch: 1.66, depth: 1, rx: 0, ry: 0, focus: 1, show: [0, 0, 0], dim: [1, 1, 1], light: white, tags: [0, 0, 0] },
+      { pitch: 1.66, depth: 1, rx: 0.16, ry: -0.42, focus: 1, show: [0, 0, 0], dim: [1, 1, 1], light: colours[0] },
+      ...colours.map((c, i) => ({ pitch: 5.4, depth: 3.4, rx: 0.32, ry: -0.5, focus: i, show: [0, 1, 2].map(j => +(j === i)), dim: [0, 1, 2].map(j => (j === i ? 1 : 0.28)), light: c })),
+      { pitch: 1.66, depth: 1, rx: 0, ry: 0, focus: 1, show: [0, 0, 0], dim: [1, 1, 1], light: white },
     ];
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
     const ease = (t: number) => t * t * (3 - 2 * t);
 
     const stacked = matchMedia('(max-width:900px) and (max-aspect-ratio:1/1)');
     const head = document.querySelector<HTMLElement>('.site-head')!;
-    const TAG = 280; // px the leader line and label need beside the stack
     // per chapter: where the stack's centre goes on the stage, and how many px one slab height gets
     let views: { x: number; y: number; unit: number }[] = [];
-    let inset = false, dirty = true, f = 0, pos = 0, shown = 0, lightIdx = -1, w = 0, h = 0;
+    let dirty = true, f = 0, pos = 0, shown = 0, lightIdx = -1, w = 0, h = 0;
     const size = () => {
       if (w === stage.clientWidth && h === stage.clientHeight && renderer.getPixelRatio() === Math.min(devicePixelRatio, 2)) return;
       const resized = w > 0;
@@ -319,12 +300,9 @@ const floors = [
         const top = i ? head.offsetHeight : 0;
         const bottom = stacked.matches ? c.top + 40 - (i ? r.top + r.height / 2 - h / 2 : axoTop) : i ? h : h - axoTop - scrollY;
         const left = stacked.matches ? pad : c.right + 24;
-        let right = w - pad;
-        if (!i) { inset = stacked.matches || right - left - TAG < 240; if (!inset) right -= TAG; }
+        const right = w - pad;
         return { x: (left + right) / 2, y: (top + bottom) / 2, unit: Math.min((right - left) / (open ? 5.1 : 4.6), (bottom - top) / (open ? 5.9 : 6)) };
       });
-      stage.classList.toggle('inset', inset);
-      stage.style.setProperty('--unit', `${views[0].unit}px`);
       stage.style.setProperty('--lx', `${views[1].x}px`);
       dirty = true;
     };
@@ -341,7 +319,6 @@ const floors = [
     };
     addEventListener('scroll', () => (dirty = true), { passive: true });
 
-    const anchor = new THREE.Vector3();
     const t0 = performance.now();
     let visible = true, raf = 0, last = 0;
     const glowA = new THREE.Color(), glowB = new THREE.Color();
@@ -375,11 +352,6 @@ const floors = [
         (fl.photo.material as THREE.MeshBasicMaterial).opacity = show * land;
         // develop: the print comes up out of the dark
         (fl.photo.material as THREE.MeshBasicMaterial).color.setScalar(0.08 + 0.92 * show);
-        // label: a leader line from the right end of the slab's top edge, or the slab's own face when there is no room beside it
-        if (inset) anchor.set(0, fl.slab.position.y, 0.37 * depth); else anchor.set(W / 2, fl.slab.position.y + H / 2 - 0.1, -0.31 * depth);
-        anchor.applyMatrix4(lift.matrixWorld).project(camera);
-        tags[i].style.setProperty('--o', (lerp(a.tags[i], b.tags[i], t) * land).toFixed(3));
-        tags[i].style.transform = `translate(${((anchor.x + 1) / 2) * w + (inset ? 0 : 28)}px, ${((1 - anchor.y) / 2) * h - (inset ? 0 : 10)}px)` + (inset ? ' translate(-50%, -50%)' : '');
       });
       const near = Math.round(shown);
       if (near !== lightIdx) { lightIdx = near; stage.style.setProperty('--light', keys[near].light); }

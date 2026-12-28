@@ -1,14 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import TrackRow from '../../components/TrackRow.astro';
+import PhotoPile from '../../components/PhotoPile.astro';
 import Icon from '../../components/Icon.astro';
-import { getData, floorOf, DISCORD } from '../../lib/data';
+import { getData, floorOf, bySeason, INSTAGRAM } from '../../lib/data';
 import { u, fmtDate } from '../../lib/url';
 
 const { events } = await getData();
 const upcoming = events.filter(e => !e.past);
-const past = events.filter(e => e.past).reverse();
-const bill = upcoming[0] ?? past[0];
+const seasons = bySeason(events);
+const bill = upcoming[0] ?? seasons[0]?.[1][0];
 const types = [...new Set(events.map(e => e.type))].sort();
 ---
 <Base title="Events" light="teal" description="Upcoming and past ColorStack UofA events: LeetNites, workshops, competitions and socials.">
@@ -18,7 +19,7 @@ const types = [...new Set(events.map(e => e.type))].sort();
       <p class="lede">Coding sessions, workshops, competitions and socials. Free, and open to every experience level.</p>
       <div class="actions">
         <a class="btn" href={u('events.ics')}><Icon name="calendar" /> Subscribe to the calendar</a>
-        <a class="btn" href={DISCORD} target="_blank" rel="noopener">Get reminders in Discord <Icon name="out" /></a>
+        <a class="btn" href={INSTAGRAM} target="_blank" rel="noopener">Follow on Instagram <Icon name="out" /></a>
       </div>
     </div>
   </section>
@@ -47,15 +48,23 @@ const types = [...new Set(events.map(e => e.type))].sort();
     <div class="side-head"><h2 id="up-h">Upcoming</h2><span class="meta num">{upcoming.length} {upcoming.length === 1 ? 'event' : 'events'}</span></div>
     {upcoming.length
       ? <ol class="tracklist lineup">{upcoming.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
-      : <p class="empty">Nothing on the calendar right now. New events are announced in our <a href={DISCORD} target="_blank" rel="noopener">Discord</a> and on <a href="https://www.instagram.com/colorstackuofa/" target="_blank" rel="noopener">Instagram</a> first.</p>}
+      : <p class="empty">Nothing on the calendar right now. New events are announced on <a href={INSTAGRAM} target="_blank" rel="noopener">Instagram</a> first.</p>}
   </section>
 
-  {past.length > 0 && (
+  {seasons.length > 0 && (
     <section class="section" aria-labelledby="past-h">
-      <div class="side-head"><h2 id="past-h">Past events</h2><a class="meta more" href={u('stack/')}>Browse by season in the Stack <Icon name="arrow" size={16} /></a></div>
-      <ol class="tracklist lineup">{past.map((e, i) => <TrackRow event={e} n={i + 1} />)}</ol>
+      <div class="side-head"><h2 id="past-h">Past events</h2></div>
+      {seasons.map(([season, list]) => (
+        <div class="season">
+          <h3 class="label num"><span>{season}</span><span>{list.length} {list.length === 1 ? 'event' : 'events'}</span></h3>
+          <ol class="tracklist lineup">{list.map((e, i) => <TrackRow event={e} n={list.length - i} />)}</ol>
+        </div>
+      ))}
     </section>
   )}
+
+  <div class="snaps"><PhotoPile /></div>
+  <p class="wrap"><a class="btn" href={INSTAGRAM} target="_blank" rel="noopener">More photos on Instagram <Icon name="out" /></a></p>
 </Base>
 
 <style>
@@ -82,7 +91,9 @@ const types = [...new Set(events.map(e => e.type))].sort();
   .lineup :global(.track strong) { font-size:clamp(1.8rem,5.4vw,5rem); color:var(--ink); }
   .lineup :global(.track a::before) { background:var(--c); border-radius:0; }
   .lineup :global(.track a:is(:hover,:focus-visible)), .lineup :global(.track a:is(:hover,:focus-visible) :is(strong,.sub,.no,.go)) { color:#07090A; }
-  .more { color:var(--ink); text-decoration:none; } .more:hover { text-decoration:underline; }
+  .season h3 { display:flex; justify-content:space-between; padding:28px 0 10px; border-bottom:1px solid var(--rule); }
+  .snaps { margin-top:clamp(72px,9vw,120px); }
+  .snaps + p { max-width:var(--max); margin-top:32px; }
 </style>
 
 <script>
@@ -90,5 +101,7 @@ const types = [...new Set(events.map(e => e.type))].sort();
   chips.forEach(c => c.addEventListener('click', () => {
     chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
     document.querySelectorAll<HTMLElement>('.track[data-type]').forEach(t => (t.hidden = !!c.dataset.type && t.dataset.type !== c.dataset.type));
+    // a season with nothing left to show goes too, heading included
+    document.querySelectorAll<HTMLElement>('.season').forEach(s => (s.hidden = !s.querySelector('.track:not([hidden])')));
   }));
 </script>

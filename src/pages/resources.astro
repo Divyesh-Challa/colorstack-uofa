@@ -1,28 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { getData, DISCORD } from '../lib/data';
+import { getData, getPrepLinks, DISCORD, INSTAGRAM } from '../lib/data';
 import { u, fmtDate } from '../lib/url';
 
-const { opportunities } = await getData();
+const [{ opportunities }, prep] = await Promise.all([getData(), getPrepLinks()]);
 const types = [...new Set(opportunities.map(o => o.type))].sort();
-const prep = [
-  { id: 'leetnite', title: 'LeetNite', by: 'ColorStack UofA', href: u('events/'), text: 'Interview-prep nights in beginner, intermediate and advanced groups. Free food.' },
-  { id: 'lending', title: 'LeetCode Resource Lending', by: 'ColorStack UofA', href: 'https://forms.gle/4HZTbE44SBWqmvz99', text: 'Borrow LeetCode Premium and other prep resources that can be hard to afford.' },
-  { id: 'neetcode', title: 'NeetCode Roadmap', by: 'NeetCode', href: 'https://neetcode.io/roadmap', text: 'The NeetCode 150 problems ordered by topic, each with a free video explanation.' },
-  { id: 'tih', title: 'Tech Interview Handbook', by: 'Yangshun Tay', href: 'https://www.techinterviewhandbook.org/', text: 'A free guide to the whole process: resumes, coding rounds, behavioural questions and offers.' },
-  { id: 'leetcode-explore', title: 'LeetCode Explore', by: 'LeetCode', href: 'https://leetcode.com/explore/', text: 'Learning cards that teach each data structure before you jump into problems.' },
-  { id: 'pramp', title: 'Pramp', by: 'Exponent', href: 'https://www.pramp.com/', text: 'Free peer mock interviews. Practise thinking out loud with another student.' },
-];
 // interview prep as a staircase: each step is taller than the last, and the top one ends in the job
 const layers = [
-  { name: 'Foundations', note: 'Learn the patterns', c: 'teal', ids: ['leetcode-explore', 'tih'] },
-  { name: 'Practice', note: 'Put in the reps', c: 'green', ids: ['neetcode', 'leetnite', 'lending'] },
-  { name: 'Interview day', note: 'Solve it out loud', c: 'gold', ids: ['pramp'] },
-].map(l => ({ ...l, picks: l.ids.map(id => prep.find(r => r.id === id)!) }));
+  { name: 'Foundations', note: 'Learn the patterns', c: 'teal' },
+  { name: 'Practice', note: 'Put in the reps', c: 'green' },
+  { name: 'Interview day', note: 'Solve it out loud', c: 'gold' },
+].map(l => ({ ...l, picks: prep.filter(r => r.step === l.name) }));
 const community = [
-  { title: 'Discord', href: DISCORD, text: 'Event updates, opportunities and study partners, posted first.' },
-  { title: 'Instagram', href: 'https://www.instagram.com/colorstackuofa/', text: 'Event posters, recaps and member highlights.' },
+  { title: 'Instagram', href: INSTAGRAM, text: 'New events first, plus recaps and member highlights.' },
+  { title: 'Discord', href: DISCORD, text: 'Study partners, opportunities and everyday chat with other members.' },
   { title: 'National ColorStack', href: 'https://www.colorstack.org/member-application-requirements', text: 'Apply to the free national community for Slack, events and recruiting access.' },
 ];
 ---
@@ -42,7 +34,7 @@ const community = [
             const ext = r.href.startsWith('http');
             return (
               <li class="pick">
-                <a class="name" href={r.href} target={ext ? '_blank' : undefined} rel="noopener">{r.title} <Icon name={ext ? 'out' : 'arrow'} size={16} /></a><span class="by">{r.by}</span>
+                <a class="name" href={u(r.href)} target={ext ? '_blank' : undefined} rel="noopener">{r.title} <Icon name={ext ? 'out' : 'arrow'} size={16} /></a><span class="by">{r.by}</span>
                 <p>{r.text}</p>
                 <button class="vote" data-id={r.id} aria-pressed="false" hidden><Icon name="thumb" size={16} /> Helpful <span class="n num"></span></button>
               </li>
