@@ -12,7 +12,7 @@ export const floorOf = (type: string) => FLOOR[type] ?? 'green';
 
 export type Event = {
   slug: string; name: string; start: Date; end: Date; type: string; location: string;
-  summary: string; details: string; link: string; image: string; past: boolean;
+  summary: string; details: string; link: string; image: string; imageDescription: string; past: boolean;
 };
 export type PrepLink = { id: string; title: string; by: string; step: string; text: string; href: string };
 export type ClassResource = { course: string; title: string; type: string; text: string; link: string };
@@ -103,7 +103,8 @@ export function toEvents(rows: Record<string, string>[], now = new Date()): Even
     const type = r['Event Type'] || 'Community';
     out.push({
       slug, name, start, end, type, location: r['Location'] ?? '', summary: r['Short Description'] ?? '',
-      details: r['Details'] ?? '', link: safeUrl(r['Registration Link']), image: image(r['Image'] ?? '', type), past: end < now,
+      details: r['Details'] ?? '', link: safeUrl(r['Registration Link']), image: image(r['Image'] ?? '', type),
+      imageDescription: r['Image Description'] ?? '', past: end < now,
     });
   }
   return out.sort((a, b) => +a.start - +b.start);
