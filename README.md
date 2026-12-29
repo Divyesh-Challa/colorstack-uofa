@@ -36,6 +36,7 @@ Past events move to "Past events" by themselves. Expired opportunities disappear
 | Details | | optional longer text for the event page; blank line = new paragraph |
 | Registration Link | https://luma.com/… | optional; must start with `https://` |
 | Image | leetnite.jpg *or* https://… | optional; a file in `public/img/` or a public image URL. Blank = a chapter photo |
+| Image Description | LeetNite poster with a graph drawn on a whiteboard | optional; poster alt text on the event page. Blank = "Event Name poster" |
 | Published | ☑ | checkbox |
 | Raw Notes | | private scratch space, never shown on the site |
 

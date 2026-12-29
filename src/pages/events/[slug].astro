@@ -19,7 +19,7 @@ const gcal = 'https://calendar.google.com/calendar/render?' + new URLSearchParam
   <article class="flood ev" style={`--c:var(--${floorOf(e.type)})`}><div class="wrap">
     <a class="back" href={u('events/')}><Icon name="back" size={16} /> All events</a>
     <div class="grid">
-      <figure class="poster"><img src={u(e.image)} alt={`${e.name} poster`} style={`view-transition-name:cover-${e.slug}`} /></figure>
+      <figure class="poster"><img src={u(e.image)} alt={e.imageDescription || `${e.name} poster`} style={`view-transition-name:cover-${e.slug}`} /></figure>
       <div class="info">
         <h1 style={`view-transition-name:title-${e.slug};view-transition-class:ev-title`}>{e.name}</h1>
         {e.past && <p class="ended">This event has ended. <a href={u('events/')}>See what's coming up next.</a></p>}

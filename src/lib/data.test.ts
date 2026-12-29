@@ -32,6 +32,15 @@ test('events: unpublished skipped, unsafe links dropped, end defaults to +2h, pa
   assert.equal(ev[1].slug, 'leetnite-2026-12-04');
 });
 
+test('events: image description is kept, blank stays empty for the page fallback', () => {
+  const ev = toEvents([
+    { 'Event Name': 'LeetNite', 'Date and Time': '2026-12-04 18:00', Published: 'TRUE', 'Image Description': 'Students at laptops solving graph problems' },
+    { 'Event Name': 'Plain', 'Date and Time': '2026-12-05 18:00', Published: 'TRUE' },
+  ], new Date('2026-12-01T00:00:00Z'));
+  assert.equal(ev[0].imageDescription, 'Students at laptops solving graph problems');
+  assert.equal(ev[1].imageDescription, '');
+});
+
 test('opportunities: expired hidden, closing soon flagged', () => {
   const now = new Date('2026-12-01T12:00:00Z');
   const o = toOpportunities([
